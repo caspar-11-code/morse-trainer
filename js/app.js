@@ -87,7 +87,7 @@ const training = new TrainingController({
 training.applySettings(S);
 
 // ------------------------------------------------------------------ helpers
-function vibrate(ms) { if (navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } }
+function vibrate(ms) { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } }
 let toastTimer = 0;
 function toast(msg) {
   const el = $('toast');
@@ -313,7 +313,7 @@ function setView(v, push = true) {
   if (push) history.replaceState(null, '', v === 'send' ? location.pathname : '#' + v);
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
-window.addEventListener('hashchange', () => setView(location.hash.slice(1) || 'send', false));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === 'android') { showAndroid(true); return; } setView(h || 'send', false); });
 
 // ------------------------------------------------------------------ statistics
 function renderStats() {
@@ -505,11 +505,19 @@ function showNotice(force) {
 $('notice-ok').addEventListener('click', () => { $('notice').hidden = true; store.set('notice', true); });
 $('btn-privacy').addEventListener('click', () => showNotice(true));
 
+// ------------------------------------------------------------------ android app dialog
+function showAndroid(on) { $('android').hidden = !on; if (on) $('android-close').focus(); }
+$('btn-android').addEventListener('click', () => showAndroid(true));
+$('android-close').addEventListener('click', () => showAndroid(false));
+$('android').addEventListener('click', (e) => { if (e.target.id === 'android') showAndroid(false); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('android').hidden) showAndroid(false); });
+if (location.hash === '#android') { showAndroid(true); history.replaceState(null, '', location.pathname); }
+
 // ------------------------------------------------------------------ start
 applyTheme();
 applyTone();
 applyLang();
 tree.setEntries(alphabet.treeEntries());
 document.fonts?.ready.then(() => tree.draw());
-setView(location.hash.slice(1) || 'send', false);
+setView(location.hash === '#android' ? 'send' : location.hash.slice(1) || 'send', false);
 showNotice(false);

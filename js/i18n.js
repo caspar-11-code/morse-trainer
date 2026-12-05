@@ -78,6 +78,14 @@ const EN = {
   stat_weakest: 'Worth practising: {0}', stat_all_good: 'No weak characters — great work!',
   message: 'Message', placeholder: 'Your message appears here',
   notice_text: 'This site stores your settings and training progress only in your browser (local storage). No accounts, cookies for tracking or analytics. Hosted on Cloudflare.',
+  android_btn: 'Android app', android_title: 'Download the Android app (APK)', android_h: 'Morse Trainer for Android',
+  android_intro: 'The same trainer as a phone app: works offline, the volume button can act as the key, vibration while keying.',
+  android_download: 'Download APK (Android 8+)', android_how: 'How to install (outside Google Play)',
+  android_s1: 'Open the downloaded MorseTrainer.apk file (notification or Downloads).',
+  android_s2: 'If Android asks, allow “Install unknown apps” for your browser or file manager.',
+  android_s3: 'Samsung: if installation is blocked, turn off Settings → Security and privacy → Auto Blocker for a moment (turn it back on afterwards).',
+  android_s4: 'If Google Play Protect warns about an unknown app, tap “More details” → “Install anyway”. The app needs no internet and collects no data.',
+  android_release: 'All versions and release notes on GitHub',
   notice_ok: 'OK',
 };
 
@@ -160,6 +168,14 @@ const PL = {
   stat_weakest: 'Warto poćwiczyć: {0}', stat_all_good: 'Żadnych słabych znaków — tak trzymaj!',
   message: 'Wiadomość', placeholder: 'Tu pojawi się Twoja wiadomość',
   notice_text: 'Ta strona zapisuje ustawienia i postęp nauki tylko w Twojej przeglądarce (pamięć lokalna). Bez kont, ciasteczek śledzących i analityki. Hosting: Cloudflare.',
+  android_btn: 'Aplikacja Android', android_title: 'Pobierz aplikację na Androida (APK)', android_h: 'Morse Trener na Androida',
+  android_intro: 'Ten sam trener jako aplikacja na telefon: działa bez internetu, przycisk głośności może być kluczem, wibracja przy nadawaniu.',
+  android_download: 'Pobierz APK (Android 8+)', android_how: 'Jak zainstalować (spoza Sklepu Play)',
+  android_s1: 'Otwórz pobrany plik MorseTrainer.apk (z powiadomienia albo z folderu Pobrane).',
+  android_s2: 'Gdy Android zapyta, zezwól przeglądarce lub menedżerowi plików na „Instalowanie nieznanych aplikacji”.',
+  android_s3: 'Samsung: jeśli instalacja jest blokowana, wyłącz na chwilę funkcję Auto Blocker (Ustawienia → Zabezpieczenia i prywatność → Auto Blocker / Blokada automatyczna), a po instalacji włącz ją z powrotem.',
+  android_s4: 'Jeśli Google Play Protect ostrzeże przed nieznaną aplikacją, dotknij „Więcej szczegółów” → „Zainstaluj mimo to”. Aplikacja nie potrzebuje internetu i nie zbiera danych.',
+  android_release: 'Wszystkie wersje i opis zmian na GitHubie',
   notice_ok: 'OK',
 };
 
