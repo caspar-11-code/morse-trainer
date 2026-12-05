@@ -1,0 +1,113 @@
+// Sidetone and playback with WebAudio (soft 5 ms edges, no clicks). The context starts on the first user gesture.
+export class ToneEngine {
+  constructor() {
+    this.ctx = null;
+    this.freq = 650;
+    this.volume = 0.6;
+    this.enabled = true;
+    this.keyOsc = null;
+    this.keyGain = null;
+    this.playNodes = [];
+    this.playTimer = 0;
+    this.playing = false;
+  }
+
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC({ latencyHint: 'interactive' });
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 1;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  }
+
+  latencyMs() { return this.ctx ? Math.round(((this.ctx.baseLatency || 0) + (this.ctx.outputLatency || 0)) * 1000) : 0; }
+  level() { return this.enabled ? 0.28 * this.volume * this.volume : 0; }
+
+  keyOn() {
+    const ctx = this.ensure();
+    if (!ctx || !this.enabled) return;
+    this.stopPlayback();
+    this.keyOff(true);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = this.freq;
+    const t = ctx.currentTime;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(this.level(), t + 0.005);
+    osc.connect(g).connect(this.master);
+    osc.start(t);
+    this.keyOsc = osc;
+    this.keyGain = g;
+  }
+
+  keyOff(immediate) {
+    if (!this.keyOsc || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const end = immediate ? t + 0.003 : t + 0.006;
+    this.keyGain.gain.cancelScheduledValues(t);
+    this.keyGain.gain.setValueAtTime(this.keyGain.gain.value, t);
+    this.keyGain.gain.linearRampToValueAtTime(0, end);
+    this.keyOsc.stop(end + 0.01);
+    this.keyOsc = null;
+    this.keyGain = null;
+  }
+
+  /** seq: [tone, silence, tone, …] ms; onDone after the last element. */
+  play(seq, onDone) {
+    const ctx = this.ensure();
+    this.stopPlayback();
+    let total = 0;
+    for (const v of seq) total += v;
+    this.playing = true;
+    if (ctx && this.enabled && seq.length) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = this.freq;
+      const start = ctx.currentTime + 0.05;
+      g.gain.setValueAtTime(0, start);
+      let at = start;
+      const lv = this.level();
+      for (let i = 0; i < seq.length; i++) {
+        const d = seq[i] / 1000;
+        if (i % 2 === 0) {
+          g.gain.setValueAtTime(0, at);
+          g.gain.linearRampToValueAtTime(lv, at + 0.005);
+          g.gain.setValueAtTime(lv, Math.max(at + 0.005, at + d - 0.005));
+          g.gain.linearRampToValueAtTime(0, at + d);
+        }
+        at += d;
+      }
+      osc.connect(g).connect(this.master);
+      osc.start(start);
+      osc.stop(at + 0.05);
+      this.playNodes = [osc, g];
+    }
+    const delay = total + 50 + this.latencyMs();
+    this.playTimer = setTimeout(() => {
+      this.playing = false;
+      this.playNodes = [];
+      if (onDone) onDone();
+    }, delay);
+    return 50 + this.latencyMs();
+  }
+
+  stopPlayback() {
+    clearTimeout(this.playTimer);
+    this.playing = false;
+    if (this.playNodes.length && this.ctx) {
+      const [osc, g] = this.playNodes;
+      const t = this.ctx.currentTime;
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(0, t);
+      try { osc.stop(t + 0.01); } catch (e) { /* already stopped */ }
+    }
+    this.playNodes = [];
+  }
+}

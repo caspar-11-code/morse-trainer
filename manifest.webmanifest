@@ -1,0 +1,17 @@
+{
+  "name": "Morse Trainer — gamestheory.org",
+  "short_name": "Morse Trainer",
+  "description": "Learn Morse code with one button: a visual code tree, short lessons, ear training and stats.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#15130f",
+  "theme_color": "#15130f",
+  "lang": "en",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+
+  <title>Morse Trainer — learn Morse code with one button | Games Theory</title>
+  <link rel="canonical" href="https://morse.gamestheory.org/" />
+  <meta name="description" content="Learn Morse code free in your browser with one button: a visual code tree that lights up your path, short lessons, ear training, a 60-second sprint and stats. Adapts to your speed. No accounts, no ads." />
+  <meta name="keywords" content="Morse code, learn Morse code, Morse trainer, CW, ham radio, Koch method, Morse alphabet, alfabet Morse'a, nauka Morse'a" />
+
+  <meta property="og:title" content="Morse Trainer — learn Morse code with one button" />
+  <meta property="og:description" content="A free Morse code trainer: tap or hold Space, watch your code light up in the tree, short lessons and ear training. Adapts to your speed." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://morse.gamestheory.org/" />
+  <meta property="og:site_name" content="Games Theory" />
+  <meta property="og:image" content="https://morse.gamestheory.org/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://morse.gamestheory.org/og-image.png" />
+
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#15130f" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://morse.gamestheory.org/#app",
+        "name": "Morse Trainer",
+        "alternateName": "Morse Trener",
+        "url": "https://morse.gamestheory.org/",
+        "description": "Learn Morse code with one button: a visual code tree, short lessons of varied tasks, ear training, a 60-second sprint and per-character statistics. The decoder adapts to your speed.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (web browser)",
+        "inLanguage": ["en", "pl"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isPartOf": { "@type": "WebSite", "name": "Games Theory", "url": "https://gamestheory.org/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Games Theory", "item": "https://gamestheory.org/" },
+          { "@type": "ListItem", "position": 2, "name": "Morse Trainer", "item": "https://morse.gamestheory.org/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preload" href="fonts/noto-serif-bold.woff" as="font" type="font/woff" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=2" />
+  <script type="module" src="js/app.js?v=2"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./" aria-label="Morse Trainer">
+      <svg class="brand__mark" viewBox="0 0 40 20" aria-hidden="true" focusable="false">
+        <circle cx="7" cy="10" r="5" class="m-dot" />
+        <rect x="17" y="5" width="20" height="10" rx="5" class="m-dash" />
+      </svg>
+      <span class="brand__name" data-i18n="app_name">Morse Trainer</span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-view="send" aria-selected="true"><span data-i18n="tab_send">Send</span></button>
+      <button class="tab" role="tab" data-view="train"><span data-i18n="tab_train">Training</span></button>
+      <button class="tab" role="tab" data-view="stats"><span data-i18n="tab_stats">Statistics</span></button>
+      <button class="tab" role="tab" data-view="ref"><span data-i18n="tab_ref">Alphabet</span></button>
+      <button class="tab" role="tab" data-view="settings"><span data-i18n="tab_settings">Settings</span></button>
+    </nav>
+    <div class="top__actions">
+      <button id="btn-lang" class="pill-btn" type="button">PL</button>
+      <a class="icon-btn" href="https://gamestheory.org/" data-i18n-title="all_games" title="All games" aria-label="All games">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- SEND + TRAINING share the tree and the key -->
+    <section id="view-work" class="work" aria-label="Morse key and tree">
+      <div class="work__panel">
+        <div id="panel-send" class="panel">
+          <div class="msg">
+            <div id="msg-text" class="msg__text" aria-live="polite"></div>
+            <div class="msg__word"><span id="msg-word"></span><span class="caret">_</span></div>
+            <div id="msg-code" class="codeview" aria-hidden="true"></div>
+          </div>
+          <div id="send-help" class="help">
+            <p data-i18n-html="help_keys">Short press {dot} dot · long press {dash} dash</p>
+            <p class="help__small" data-i18n="help_space">On a computer: hold Space (or press the big button).</p>
+            <p class="help__small" data-i18n-html="help_right">Right side of the tree: dots {dot} go across →, dashes {dash} go down ↓</p>
+            <p class="help__small" data-i18n-html="help_left">Left side: dashes {dash} go across ←, dots {dot} go down ↓</p>
+            <p class="help__small" data-i18n="help_gaps">A short pause ends a letter, a longer one ends a word.</p>
+          </div>
+        </div>
+
+        <div id="panel-train" class="panel" hidden>
+          <div id="train-hub" class="hub">
+            <h2 id="hub-title" class="serif">Lesson 1</h2>
+            <p id="hub-sub" class="hub__sub"></p>
+            <p id="hub-stats" class="muted"></p>
+            <div class="row">
+              <button id="btn-start" class="btn btn--primary" data-i18n="btn_start">Start lesson</button>
+              <button id="btn-sprint" class="btn" data-i18n="btn_sprint">Sprint 60 s</button>
+            </div>
+            <p class="muted small" data-i18n="train_hub_hint">Press the key (or Space) to start.</p>
+          </div>
+          <div id="train-task" class="task" hidden>
+            <div class="task__head">
+              <span id="task-label" class="eyebrow"></span>
+              <span class="task__right"><span id="task-count" class="muted"></span>
+                <button id="btn-exit" class="icon-btn icon-btn--sm" data-i18n-title="btn_exit" title="End lesson" aria-label="End lesson">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+            </div>
+            <div id="segments" class="segments"></div>
+            <div class="timer"><div id="timer-fill" class="timer__fill"></div></div>
+            <div id="task-target" class="target serif"></div>
+            <p id="task-info" class="info"></p>
+            <div id="task-code" class="codeview codeview--center" aria-hidden="true"></div>
+          </div>
+          <div id="train-summary" class="summary" hidden>
+            <h2 id="sum-title" class="serif"></h2>
+            <div id="sum-stars" class="stars" aria-hidden="true"></div>
+            <p id="sum-line"></p>
+            <p id="sum-note" class="muted"></p>
+            <div class="row">
+              <button id="btn-next" class="btn btn--primary" data-i18n="btn_next">Next lesson</button>
+              <button id="btn-done" class="btn" data-i18n="btn_done">Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="work__tree card">
+        <canvas id="tree" role="img" aria-label="Morse code tree"></canvas>
+      </div>
+
+      <div class="work__key">
+        <div class="keyrow">
+          <div class="side side--left">
+            <button id="btn-back" class="round-btn" data-i18n-title="backspace" title="Delete character" aria-label="Delete character">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>
+            <button id="btn-replay" class="round-btn" data-i18n-title="replay" title="Play again" aria-label="Play again" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+          </div>
+          <button id="key" class="key" type="button" data-i18n-aria="key_desc" aria-label="Morse key">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle class="key__track" cx="100" cy="100" r="92" />
+              <circle id="key-ring" class="key__ring" cx="100" cy="100" r="92" pathLength="100" />
+              <circle class="key__cap" cx="100" cy="100" r="78" />
+              <circle id="key-dot" class="key__glyph" cx="100" cy="94" r="9" />
+              <rect id="key-dash" class="key__glyph key__glyph--dash" x="78" y="86" width="44" height="16" rx="8" />
+              <text id="key-cap" class="key__caption" x="100" y="138"></text>
+            </svg>
+          </button>
+          <div class="side side--right">
+            <button id="btn-clear" class="round-btn" data-i18n-title="clear" title="Clear message" aria-label="Clear message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>
+            <button id="btn-copy" class="round-btn" data-i18n-title="copy" title="Copy message" aria-label="Copy message">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
+            <button id="btn-skip" class="round-btn" data-i18n-title="skip" title="Skip" aria-label="Skip" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5v14"/></svg></button>
+          </div>
+        </div>
+        <div id="choices" class="choices" hidden></div>
+      </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section id="view-stats" class="page" hidden>
+      <h1 class="serif" data-i18n="stats_title">Statistics</h1>
+      <div class="stat-cards">
+        <div class="stat"><b id="st-lessons">0</b><span data-i18n="stat_lessons">Lessons</span></div>
+        <div class="stat"><b id="st-streak">0</b><span data-i18n="stat_streak">Day streak</span></div>
+        <div class="stat"><b id="st-sprint">0</b><span data-i18n="stat_sprint">Best sprint</span></div>
+        <div class="stat"><b id="st-time">0 min</b><span data-i18n="stat_time">Practice time</span></div>
+      </div>
+      <h2 class="eyebrow eyebrow--red" data-i18n="stat_chart">Target pace in recent lessons (WPM)</h2>
+      <div class="card chart"><svg id="st-chart" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p id="st-chart-empty" class="muted center" data-i18n="stat_chart_empty">Finish a few lessons to see your progress here.</p></div>
+      <h2 class="eyebrow eyebrow--red" data-i18n="stat_chars">Characters</h2>
+      <p class="muted" data-i18n="stat_chars_desc">Accuracy of recent attempts and keying pace. Tap a character to hear it.</p>
+      <p id="st-weak"></p>
+      <div id="st-grid" class="char-grid"></div>
+    </section>
+
+    <!-- ALPHABET / GUIDE (static content, readable without JS) -->
+    <section id="view-ref" class="page" hidden>
+      <h1 class="serif" data-i18n="howto_title">How to key</h1>
+      <ol class="howto">
+        <li data-i18n-html="howto_1">Short press {dot} = dot, longer press {dash} = dash. The ring around the key shows when a dot turns into a dash.</li>
+        <li data-i18n="howto_2">After releasing, the ring counts down to confirming the letter, then (blue) to the end of the word.</li>
+        <li data-i18n-html="howto_3">The tree: start at the antenna. Right side — dots {dot} go across, dashes {dash} go down. Left side — dashes {dash} go across, dots {dot} go down. The path from the antenna to a letter is its code.</li>
+        <li data-i18n="howto_4">8 dots = error sign (deletes the word). On a computer you can key with the Space bar.</li>
+        <li data-i18n="howto_5">The speed adapts to you. Training unlocks new characters once the previous ones go well.</li>
+      </ol>
+      <p class="muted" data-i18n="howto_6">Tap a character below to hear it.</p>
+      <div id="ref-groups"><!--REF-->
+<h2 class="eyebrow eyebrow--red" data-i18n="group_letters">Letters</h2>
+<div class="ref-grid"><button class="ref" data-sym="A"><b>A</b><span>· −</span></button><button class="ref" data-sym="B"><b>B</b><span>− · · ·</span></button><button class="ref" data-sym="C"><b>C</b><span>− · − ·</span></button><button class="ref" data-sym="D"><b>D</b><span>− · ·</span></button><button class="ref" data-sym="E"><b>E</b><span>·</span></button><button class="ref" data-sym="F"><b>F</b><span>· · − ·</span></button><button class="ref" data-sym="G"><b>G</b><span>− − ·</span></button><button class="ref" data-sym="H"><b>H</b><span>· · · ·</span></button><button class="ref" data-sym="I"><b>I</b><span>· ·</span></button><button class="ref" data-sym="J"><b>J</b><span>· − − −</span></button><button class="ref" data-sym="K"><b>K</b><span>− · −</span></button><button class="ref" data-sym="L"><b>L</b><span>· − · ·</span></button><button class="ref" data-sym="M"><b>M</b><span>− −</span></button><button class="ref" data-sym="N"><b>N</b><span>− ·</span></button><button class="ref" data-sym="O"><b>O</b><span>− − −</span></button><button class="ref" data-sym="P"><b>P</b><span>· − − ·</span></button><button class="ref" data-sym="Q"><b>Q</b><span>− − · −</span></button><button class="ref" data-sym="R"><b>R</b><span>· − ·</span></button><button class="ref" data-sym="S"><b>S</b><span>· · ·</span></button><button class="ref" data-sym="T"><b>T</b><span>−</span></button><button class="ref" data-sym="U"><b>U</b><span>· · −</span></button><button class="ref" data-sym="V"><b>V</b><span>· · · −</span></button><button class="ref" data-sym="W"><b>W</b><span>· − −</span></button><button class="ref" data-sym="X"><b>X</b><span>− · · −</span></button><button class="ref" data-sym="Y"><b>Y</b><span>− · − −</span></button><button class="ref" data-sym="Z"><b>Z</b><span>− − · ·</span></button></div>
+<h2 class="eyebrow eyebrow--red" data-i18n="group_digits">Digits</h2>
+<div class="ref-grid"><button class="ref" data-sym="1"><b>1</b><span>· − − − −</span></button><button class="ref" data-sym="2"><b>2</b><span>· · − − −</span></button><button class="ref" data-sym="3"><b>3</b><span>· · · − −</span></button><button class="ref" data-sym="4"><b>4</b><span>· · · · −</span></button><button class="ref" data-sym="5"><b>5</b><span>· · · · ·</span></button><button class="ref" data-sym="6"><b>6</b><span>− · · · ·</span></button><button class="ref" data-sym="7"><b>7</b><span>− − · · ·</span></button><button class="ref" data-sym="8"><b>8</b><span>− − − · ·</span></button><button class="ref" data-sym="9"><b>9</b><span>− − − − ·</span></button><button class="ref" data-sym="0"><b>0</b><span>− − − − −</span></button></div>
+<h2 class="eyebrow eyebrow--red" data-i18n="group_polish">Polish letters</h2>
+<div class="ref-grid"><button class="ref" data-sym="Ą"><b>Ą</b><span>· − · −</span></button><button class="ref" data-sym="Ć"><b>Ć</b><span>− · − · ·</span></button><button class="ref" data-sym="Ę"><b>Ę</b><span>· · − · ·</span></button><button class="ref" data-sym="Ł"><b>Ł</b><span>· − · · −</span></button><button class="ref" data-sym="Ń"><b>Ń</b><span>− − · − −</span></button><button class="ref" data-sym="Ó"><b>Ó</b><span>− − − ·</span></button><button class="ref" data-sym="Ś"><b>Ś</b><span>· · · − · · ·</span></button><button class="ref" data-sym="Ź"><b>Ź</b><span>− − · · − ·</span></button><button class="ref" data-sym="Ż"><b>Ż</b><span>− − · · −</span></button><button class="ref" data-sym="CH"><b>CH</b><span>− − − −</span></button></div>
+<h2 class="eyebrow eyebrow--red" data-i18n="group_punct">Punctuation</h2>
+<div class="ref-grid"><button class="ref" data-sym="."><b>.</b><span>· − · − · −</span></button><button class="ref" data-sym=","><b>,</b><span>− − · · − −</span></button><button class="ref" data-sym="?"><b>?</b><span>· · − − · ·</span></button><button class="ref" data-sym="/"><b>/</b><span>− · · − ·</span></button><button class="ref" data-sym="="><b>=</b><span>− · · · −</span></button><button class="ref" data-sym="!"><b>!</b><span>− · − · − −</span></button><button class="ref" data-sym="'"><b>'</b><span>· − − − − ·</span></button><button class="ref" data-sym="&quot;"><b>&quot;</b><span>· − · · − ·</span></button><button class="ref" data-sym="("><b>(</b><span>− · − − ·</span></button><button class="ref" data-sym=")"><b>)</b><span>− · − − · −</span></button><button class="ref" data-sym=":"><b>:</b><span>− − − · · ·</span></button><button class="ref" data-sym=";"><b>;</b><span>− · − · − ·</span></button><button class="ref" data-sym="+"><b>+</b><span>· − · − ·</span></button><button class="ref" data-sym="-"><b>-</b><span>− · · · · −</span></button><button class="ref" data-sym="@"><b>@</b><span>· − − · − ·</span></button><button class="ref" data-sym="&amp;"><b>&amp;</b><span>· − · · ·</span></button><button class="ref" data-sym="_"><b>_</b><span>· · − − · −</span></button></div>
+<!--/REF--></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="page" hidden>
+      <h1 class="serif" data-i18n="tab_settings">Settings</h1>
+      <div id="settings-form" class="settings"></div>
+    </section>
+  </main>
+
+  <noscript><p class="page">Morse Trainer needs JavaScript to run the key, the sound and the lessons. The alphabet table above works without it.</p></noscript>
+
+  <footer class="foot">
+    <span>© 2026 <a href="https://gamestheory.org/">gamestheory.org</a></span>
+    <span class="foot__links">
+      <button id="btn-privacy" class="linklike" type="button" data-i18n="privacy">Privacy</button>
+      <a href="https://github.com/caspar-11-code/morse-trainer" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="notice" class="notice" hidden>
+    <p data-i18n="notice_text">This site stores your settings and training progress only in your browser.</p>
+    <button id="notice-ok" class="btn btn--primary" data-i18n="notice_ok">OK</button>
+  </div>
+</body>
+</html>

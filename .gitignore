@@ -1,2 +1,7 @@
-node_modules/
+# OS / editor junk
 .DS_Store
+Thumbs.db
+desktop.ini
+*~
+.vscode/
+node_modules/
