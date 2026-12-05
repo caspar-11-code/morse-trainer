@@ -59,8 +59,8 @@
   </script>
 
   <link rel="preload" href="fonts/noto-serif-bold.woff" as="font" type="font/woff" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=2" />
-  <script type="module" src="js/app.js?v=2"></script>
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <script type="module" src="js/app.js?v=3"></script>
 </head>
 <body>
   <header class="top">
@@ -79,6 +79,10 @@
       <button class="tab" role="tab" data-view="settings"><span data-i18n="tab_settings">Settings</span></button>
     </nav>
     <div class="top__actions">
+      <button id="btn-android" class="apk-btn" type="button" data-i18n-title="android_title" title="Android app (APK)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10v8a1.5 1.5 0 0 1-1.5 1.5H15V21a1 1 0 0 1-2 0v-2.5h-2V21a1 1 0 0 1-2 0v-2.5h-.5A1.5 1.5 0 0 1 7 17zM5 9.5a1 1 0 0 1 2 0v5a1 1 0 0 1-2 0zm12 0a1 1 0 0 1 2 0v5a1 1 0 0 1-2 0zM7.2 8a4.8 4.8 0 0 1 2.3-3.5l-.8-1.3a.4.4 0 0 1 .7-.4l.8 1.3a5 5 0 0 1 3.6 0l.8-1.3a.4.4 0 0 1 .7.4l-.8 1.3A4.8 4.8 0 0 1 16.8 8z"/></svg>
+        <span data-i18n="android_btn">Android app</span>
+      </button>
       <button id="btn-lang" class="pill-btn" type="button">PL</button>
       <a class="icon-btn" href="https://gamestheory.org/" data-i18n-title="all_games" title="All games" aria-label="All games">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
@@ -234,6 +238,25 @@
       <a href="https://github.com/caspar-11-code/morse-trainer" target="_blank" rel="noopener noreferrer">GitHub</a>
     </span>
   </footer>
+
+  <div id="android" class="modal" role="dialog" aria-modal="true" aria-labelledby="android-h" hidden>
+    <div class="modal__card">
+      <button id="android-close" class="icon-btn icon-btn--sm modal__x" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="android-h" class="serif" data-i18n="android_h">Morse Trainer for Android</h2>
+      <p class="muted" data-i18n="android_intro">The same trainer as a phone app: works offline, the volume button can act as the key, vibration while keying.</p>
+      <a class="btn btn--primary btn--big" href="https://github.com/caspar-11-code/morse-trainer/releases/latest/download/MorseTrainer.apk" rel="noopener">
+        <span data-i18n="android_download">Download APK (Android 8+)</span></a>
+      <h3 class="eyebrow eyebrow--red" data-i18n="android_how">How to install (outside Google Play)</h3>
+      <ol class="howto">
+        <li data-i18n="android_s1">Open the downloaded MorseTrainer.apk file (notification or Downloads).</li>
+        <li data-i18n="android_s2">If Android asks, allow “Install unknown apps” for your browser or file manager.</li>
+        <li data-i18n="android_s3">Samsung: if installation is blocked, turn off Settings → Security and privacy → Auto Blocker for a moment (turn it back on afterwards).</li>
+        <li data-i18n="android_s4">If Google Play Protect warns about an unknown app, tap “More details” → “Install anyway”. The app needs no internet and collects no data.</li>
+      </ol>
+      <p class="small muted"><a href="https://github.com/caspar-11-code/morse-trainer/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="android_release">All versions and release notes on GitHub</a></p>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <div id="notice" class="notice" hidden>
