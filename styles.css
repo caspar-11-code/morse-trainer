@@ -6,6 +6,7 @@
   --dot: #1f1b16; --dash: #d2412d; --accent: #d2412d; --mark: #ffcf3a; --good: #2c8a58; --warn: #d9821c; --bad: #c0262d;
   --blue: #2f68a8; --violet: #8448b0; --good-soft: #d7eedf; --bad-soft: #f6d5d3; --ink-on-mark: #1f1b16;
   --cap: #fffdf8; --cap-down: #1f1b16; --glyph: #1f1b16; --glyph-down: #fbf8f2; --shadow: 0 10px 30px rgba(48, 32, 16, .14);
+  --hint-glow: rgba(210, 65, 45, .5);
   color-scheme: light;
 }
 [data-theme='dark'] {
@@ -13,6 +14,7 @@
   --dot: #f1ebdf; --dash: #ff6a4f; --accent: #ff6a4f; --mark: #ffcf3a; --good: #5dc98b; --warn: #ffa64d; --bad: #ff6b6b;
   --blue: #73a9e6; --violet: #c49bf0; --good-soft: #1f3a2b; --bad-soft: #452322; --ink-on-mark: #1f1b16;
   --cap: #27231e; --cap-down: #f1ebdf; --glyph: #f1ebdf; --glyph-down: #15130f; --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  --hint-glow: rgba(255, 106, 79, .5);
   color-scheme: dark;
 }
 
@@ -142,6 +144,15 @@ main { flex: 1 0 auto; }
 .key.down .key__cap { fill: var(--cap-down); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .2)); }
 .key.down .key__glyph:not(.key__glyph--dash) { fill: var(--glyph-down); }
 .key.down .key__caption { fill: var(--glyph-down); }
+/* "press me" hint: the key pulses while nothing is written yet / on the lesson start screen */
+.key.hint { animation: key-hint 1.7s ease-out infinite; }
+.key.hint .key__track { stroke: var(--accent); animation: key-hint-track 1.7s ease-in-out infinite; }
+@keyframes key-hint { 0% { box-shadow: 0 0 0 0 var(--hint-glow); } 75%, 100% { box-shadow: 0 0 0 24px rgba(0, 0, 0, 0); } }
+@keyframes key-hint-track { 50% { stroke-opacity: .4; } }
+@media (prefers-reduced-motion: reduce) {
+  .key.hint, .key.hint .key__track { animation: none; }
+  .key.hint { box-shadow: 0 0 0 6px var(--hint-glow); }
+}
 @media (max-width: 860px) {
   .key { width: min(46vw, 30dvh, 230px); }
   .round-btn { width: 48px; height: 48px; }

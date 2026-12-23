@@ -6,6 +6,16 @@ import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js
 import { t, setLang, getLang, detectLang, plural } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
+function takeUrlLang() {
+  try {
+    const u = new URL(location.href);
+    const l = u.searchParams.get('lang');
+    if (!u.searchParams.has('lang')) return null;
+    u.searchParams.delete('lang');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    return l === 'pl' || l === 'en' ? l : null;
+  } catch (e) { return null; }
+}
 const store = {
   get(k, def) { try { const v = localStorage.getItem('mt.' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
   set(k, v) { try { localStorage.setItem('mt.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
@@ -17,6 +27,9 @@ const DEFAULTS = {
   polish: null, punct: false, source: null, hints: HINTS_AFTER_ERROR, trainTree: true, charWpm: 18, timeMode: Trainer.TIME_AUTO,
 };
 const S = Object.assign({}, DEFAULTS, store.get('settings', {}));
+// Language handed over by gamestheory.org (?lang=pl|en): use it, remember it, drop it from the address bar.
+const urlLang = takeUrlLang();
+if (urlLang) { S.lang = urlLang; store.set('settings', S); }
 if (!S.lang) S.lang = detectLang();
 if (S.polish == null) S.polish = S.lang === 'pl';
 if (!S.source) S.source = S.lang === 'pl' ? 'POLISH' : 'ENGLISH';
@@ -126,6 +139,7 @@ function renderSend() {
   $('msg-word').textContent = word;
   $('send-help').hidden = !!(message || word);
   renderSendCode();
+  updateKeyHint();
   const clr = $('btn-clear');
   clr.classList.toggle('undo', undoText != null);
   clr.title = t(undoText != null ? 'undo' : 'clear');
@@ -173,10 +187,17 @@ function keyDown() {
   if (mode === 'train' && !training.beforeKeyDown()) return;
   keyIsDown = true;
   keyEl.classList.add('down');
+  keyEl.classList.remove('hint');
   tone.keyOn();
   decoder.keyDown(performance.now());
   tree.setKeyDown(true);
   loop();
+}
+// Pulse the key while nothing is written yet (send) or on the lesson start screen, so it is clear what to press.
+function updateKeyHint() {
+  const idle = !keyIsDown && !decoder.busy() && !decoder.code;
+  const empty = view === 'send' ? !message && !word : view === 'train' && !$('train-hub').hidden;
+  keyEl.classList.toggle('hint', idle && empty);
 }
 function keyUp() {
   if (!keyIsDown) return;
@@ -273,6 +294,7 @@ function frame(now) {
   ring.style.strokeDasharray = `${(frac * 100).toFixed(2)} 100`;
   ring.style.stroke = color;
   keyEl.classList.toggle('dash', dash);
+  updateKeyHint();
   if (need) loop();
   else { saveSpeed(); updateCaption(); }
 }
@@ -485,6 +507,8 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
   $('btn-lang').textContent = getLang() === 'pl' ? 'EN' : 'PL';
   $('btn-lang').title = t('lang_switch');
+  // Links back to the hub carry the language, so gamestheory.org opens in the same one.
+  document.querySelectorAll('a[href^="https://gamestheory.org/"]').forEach((a) => { a.href = 'https://gamestheory.org/?lang=' + getLang(); });
   document.title = getLang() === 'pl' ? 'Morse Trener — nauka alfabetu Morse\'a jednym przyciskiem | Games Theory' : 'Morse Trainer — learn Morse code with one button | Games Theory';
   if (mode === 'train' && view === 'train') training.render();
   if (view === 'stats') renderStats();
@@ -520,4 +544,6 @@ applyLang();
 tree.setEntries(alphabet.treeEntries());
 document.fonts?.ready.then(() => tree.draw());
 setView(location.hash === '#android' ? 'send' : location.hash.slice(1) || 'send', false);
+new MutationObserver(updateKeyHint).observe($('train-hub'), { attributes: true, attributeFilter: ['hidden'] });
+updateKeyHint();
 showNotice(false);
