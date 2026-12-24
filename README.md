@@ -1,19 +1,24 @@
-# Morse Trainer — morse.gamestheory.org
+# Morse Trainer
 
-Learn **Morse code with one button**, right in the browser — on a phone or a computer.
+Learn **Morse code with one button**, right in the browser, on a phone or a computer:
+**[morse.gamestheory.org](https://morse.gamestheory.org)**
 
-- **Send** — tap the big key (or hold the **Space** bar): short = dot, long = dash. Letters build themselves into
+- **Send**: tap the big key (or hold the **Space** bar): short = dot, long = dash. Letters build themselves into
   words; the Morse tree lights up the path of every element as you key it.
-- **Training** — short lessons of 10 varied tasks (new character with an animated path, key a character / word,
+- **Training**: short lessons of 10 varied tasks (new character with an animated path, key a character / word,
   "what do you hear?", listen and key it), a 60-second sprint and stars. New characters unlock only when the
-  previous ones are solid (Koch-style). Gentle time pressure from lesson 4 on.
-- **Statistics** — accuracy and keying pace per character, day streak, pace chart.
-- **Alphabet** — the full table (letters, digits, Polish letters, punctuation); tap to hear.
+  previous ones are solid (Koch-style); the path on the start screen shows what you know, what is new and what is
+  still ahead. Gentle time pressure from lesson 4 on. In "what do you hear?" the keys **1** to **4** pick an answer.
+- **Statistics**: accuracy and keying pace per character, characters worth practising, day streak, pace chart.
+- **Alphabet**: the full table (letters, digits, Polish letters, punctuation); tap to hear.
 
-The decoder **adapts to your speed** — it learns your dots, dashes *and* pauses (k-means on log gaps, Otsu split
+The decoder **adapts to your speed**: it learns your dots, dashes *and* pauses (k-means on log gaps, Otsu split
 for presses), so it never limits slow or fast senders (≈ 3–50 WPM).
 
-English / Polish, light ("paper") and dark themes. Pure static HTML/CSS/JS, no dependencies, no build step, no
+English / Polish. Light ("paper") and dark themes: a tile in the header switches them, or the app follows the device.
+Layouts for a computer, a tablet and a phone held upright or sideways.
+
+Pure static HTML/CSS/JS, no dependencies, no build step, no
 accounts, no tracking, strict Content-Security-Policy. Settings and progress live only in `localStorage`.
 Part of [gamestheory.org](https://gamestheory.org). Also available as an Android app.
 
@@ -23,10 +28,14 @@ Part of [gamestheory.org](https://gamestheory.org). Also available as an Android
 python -m http.server 8000      # then open http://localhost:8000
 node test/core.test.mjs         # core logic tests (decoder, tree, trainer)
 node tools/check-ref.mjs        # checks the static alphabet table in index.html
+node tools/check-versions.mjs   # checks the ?v= numbers of scripts and styles
 ```
+
+Scripts and styles are cached by browsers for a few hours, so every release raises the `?v=` number: in `index.html`
+and in the `import` lines of `js/*.js`, everywhere the same (otherwise a browser could mix modules of two releases).
 
 Fonts: Noto Serif Bold and Cutive Mono (SIL Open Font License 1.1), subset to Latin + Polish.
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE) — Copyright Kacper (2026).
+[PolyForm Noncommercial License 1.0.0](LICENSE). Copyright Kacper (2026).

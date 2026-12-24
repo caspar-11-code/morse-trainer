@@ -18,12 +18,15 @@ export class ToneEngine {
       if (!AC) return null;
       this.ctx = new AC({ latencyHint: 'interactive' });
       this.master = this.ctx.createGain();
-      this.master.gain.value = 1;
+      this.master.gain.value = this.enabled ? 1 : 0;
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
     return this.ctx;
   }
+
+  /** Muting works at once, also in the middle of a played code (its timing goes on, so a lesson never stalls). */
+  setEnabled(on) { this.enabled = on; if (this.master) this.master.gain.value = on ? 1 : 0; }
 
   latencyMs() { return this.ctx ? Math.round(((this.ctx.baseLatency || 0) + (this.ctx.outputLatency || 0)) * 1000) : 0; }
   level() { return this.enabled ? 0.28 * this.volume * this.volume : 0; }
