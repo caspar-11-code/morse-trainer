@@ -8,12 +8,12 @@
         content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
 
-  <title>Morse Trainer — learn Morse code with one button | Games Theory</title>
+  <title>Morse Trainer: learn Morse code with one button | Games Theory</title>
   <link rel="canonical" href="https://morse.gamestheory.org/" />
   <meta name="description" content="Learn Morse code free in your browser with one button: a visual code tree that lights up your path, short lessons, ear training, a 60-second sprint and stats. Adapts to your speed. No accounts, no ads." />
   <meta name="keywords" content="Morse code, learn Morse code, Morse trainer, CW, ham radio, Koch method, Morse alphabet, alfabet Morse'a, nauka Morse'a" />
 
-  <meta property="og:title" content="Morse Trainer — learn Morse code with one button" />
+  <meta property="og:title" content="Morse Trainer: learn Morse code with one button" />
   <meta property="og:description" content="A free Morse code trainer: tap or hold Space, watch your code light up in the tree, short lessons and ear training. Adapts to your speed." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://morse.gamestheory.org/" />
@@ -58,11 +58,41 @@
   }
   </script>
 
+  <script src="js/theme.js?v=5"></script>
   <link rel="preload" href="fonts/noto-serif-bold.woff" as="font" type="font/woff" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <script type="module" src="js/app.js?v=4"></script>
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="modulepreload" href="js/core.js?v=5" />
+  <link rel="modulepreload" href="js/i18n.js?v=5" />
+  <script type="module" src="js/app.js?v=5"></script>
 </head>
 <body>
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 11.5V20M8.5 20h7"/><circle cx="12" cy="9" r="1.7"/><path d="M8.5 12.5a5 5 0 0 1 0-7M15.5 5.5a5 5 0 0 1 0 7M5.7 15.3a9 9 0 0 1 0-12.6M18.3 2.7a9 9 0 0 1 0 12.6"/></symbol>
+    <symbol id="i-train" viewBox="0 0 24 24"><path d="M2.8 9.5 12 5l9.2 4.5L12 14 2.8 9.5Z"/><path d="M6.8 11.6v4.2c0 1.5 2.3 2.7 5.2 2.7s5.2-1.2 5.2-2.7v-4.2M21.2 9.5v4.8"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16M7 16.5v-5M12 16.5V5M17 16.5V8.5"/></symbol>
+    <symbol id="i-ref" viewBox="0 0 24 24"><path d="M7.3 13.5 12 3.2l4.7 10.3M9 10h6M12.5 19h6"/><path d="M6.5 19h.01" stroke-width="3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.4"/><circle cx="9" cy="16.5" r="2.4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.3A8.2 8.2 0 0 1 9.7 4a8.2 8.2 0 1 0 10.3 10.3Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></symbol>
+    <symbol id="i-android" viewBox="0 0 24 24"><path d="M3.5 17.5a8.5 8.5 0 0 1 17 0h-17ZM7.7 10.2 6 7.2M16.3 10.2l1.7-3"/><path d="M8.5 14.3h.01M15.5 14.3h.01" stroke-width="2.4"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5.5h11.5v13H9L3.5 12 9 5.5Z"/><path d="m12.5 9.7 4.6 4.6M17.1 9.7l-4.6 4.6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.3 10.8v5.4M13.7 10.8v5.4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 13.5 4 9l4.5-4.5"/><path d="M4 9h10.2a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4L4.5 8.8"/><path d="M4.5 4.3v4.5H9"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="m5.5 5.5 9 6.5-9 6.5v-13ZM18.5 5.5v13"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4ZM15.5 9a4.3 4.3 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4H4ZM16 9.7l4.6 4.6M20.6 9.7 16 14.3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7.5 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10.5 21l8-10.5h-6L13 3Z"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21a6.5 6.5 0 0 0 6.5-6.5c0-4.5-3.5-6-4.5-11.5-3 1.5-4.5 4.5-4.2 7.2C8.3 9.8 7.6 8.8 7.5 7.5 6 9.5 5.5 12 5.5 14.5A6.5 6.5 0 0 0 12 21Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.3 2.7 5.5 6 .9-4.3 4.2 1 6L12 17l-5.4 2.9 1-6L3.3 9.7l6-.9L12 3.3Z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  </svg>
+
   <header class="top">
     <a class="brand" href="./" aria-label="Morse Trainer">
       <svg class="brand__mark" viewBox="0 0 40 20" aria-hidden="true" focusable="false">
@@ -71,113 +101,126 @@
       </svg>
       <span class="brand__name" data-i18n="app_name">Morse Trainer</span>
     </a>
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button class="tab" role="tab" data-view="send" aria-selected="true"><span data-i18n="tab_send">Send</span></button>
-      <button class="tab" role="tab" data-view="train"><span data-i18n="tab_train">Training</span></button>
-      <button class="tab" role="tab" data-view="stats"><span data-i18n="tab_stats">Statistics</span></button>
-      <button class="tab" role="tab" data-view="ref"><span data-i18n="tab_ref">Alphabet</span></button>
-      <button class="tab" role="tab" data-view="settings"><span data-i18n="tab_settings">Settings</span></button>
+    <nav class="tabs" aria-label="Sections" data-i18n-aria="aria_sections">
+      <button class="tab" type="button" data-view="send" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><span data-i18n="tab_send">Send</span></button>
+      <button class="tab" type="button" data-view="train"><svg class="ic" aria-hidden="true"><use href="#i-train"/></svg><span data-i18n="tab_train">Training</span></button>
+      <button class="tab" type="button" data-view="stats"><svg class="ic" aria-hidden="true"><use href="#i-stats"/></svg><span data-i18n="tab_stats">Statistics</span></button>
+      <button class="tab" type="button" data-view="ref"><svg class="ic" aria-hidden="true"><use href="#i-ref"/></svg><span data-i18n="tab_ref">Alphabet</span></button>
+      <button class="tab" type="button" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span data-i18n="tab_settings">Settings</span></button>
     </nav>
-    <div class="top__actions">
-      <button id="btn-android" class="apk-btn" type="button" data-i18n-title="android_title" title="Android app (APK)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10v8a1.5 1.5 0 0 1-1.5 1.5H15V21a1 1 0 0 1-2 0v-2.5h-2V21a1 1 0 0 1-2 0v-2.5h-.5A1.5 1.5 0 0 1 7 17zM5 9.5a1 1 0 0 1 2 0v5a1 1 0 0 1-2 0zm12 0a1 1 0 0 1 2 0v5a1 1 0 0 1-2 0zM7.2 8a4.8 4.8 0 0 1 2.3-3.5l-.8-1.3a.4.4 0 0 1 .7-.4l.8 1.3a5 5 0 0 1 3.6 0l.8-1.3a.4.4 0 0 1 .7.4l-.8 1.3A4.8 4.8 0 0 1 16.8 8z"/></svg>
-        <span data-i18n="android_btn">Android app</span>
-      </button>
-      <button id="btn-lang" class="pill-btn" type="button">PL</button>
-      <a class="icon-btn" href="https://gamestheory.org/" data-i18n-title="all_games" title="All games" aria-label="All games">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
-      </a>
+    <div class="tiles">
+      <button id="btn-android" class="tile tile--app" type="button" data-i18n-title="android_title" title="Android app (APK)" aria-label="Android app (APK)"><svg class="ic" aria-hidden="true"><use href="#i-android"/></svg><span data-i18n="android_btn">Android app</span></button>
+      <button id="btn-theme" class="tile" type="button" title="Switch to the light theme" aria-label="Switch to the light theme"><svg class="ic" aria-hidden="true"><use id="theme-use" href="#i-sun"/></svg></button>
+      <button id="btn-lang" class="tile tile--txt" type="button">PL</button>
+      <a class="tile" href="https://gamestheory.org/" data-i18n-title="all_games" title="All games" aria-label="All games"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></a>
     </div>
   </header>
 
   <main id="main">
     <!-- SEND + TRAINING share the tree and the key -->
-    <section id="view-work" class="work" aria-label="Morse key and tree">
-      <div class="work__panel">
-        <div id="panel-send" class="panel">
-          <div class="msg">
+    <section id="view-work" class="work" data-mode="send" aria-label="Morse key and tree" data-i18n-aria="aria_work">
+      <div class="work__panel card">
+        <div id="panel-send" class="panel sheet">
+          <h1 class="eyebrow" data-i18n="message">Message</h1>
+          <div class="sheet__body">
             <div id="msg-text" class="msg__text" aria-live="polite"></div>
-            <div class="msg__word"><span id="msg-word"></span><span class="caret">_</span></div>
-            <div id="msg-code" class="codeview" aria-hidden="true"></div>
+            <div class="msg__word"><span id="msg-word"></span><span class="caret" aria-hidden="true"></span><span id="msg-ph" class="msg__ph" data-i18n="placeholder">Your message appears here</span></div>
           </div>
-          <div id="send-help" class="help">
-            <p data-i18n-html="help_keys">Short press {dot} dot · long press {dash} dash</p>
-            <p class="help__small" data-i18n="help_space">On a computer: hold Space (or press the big button).</p>
-            <p class="help__small" data-i18n-html="help_right">Right side of the tree: dots {dot} go across →, dashes {dash} go down ↓</p>
-            <p class="help__small" data-i18n-html="help_left">Left side: dashes {dash} go across ←, dots {dot} go down ↓</p>
-            <p class="help__small" data-i18n="help_gaps">A short pause ends a letter, a longer one ends a word.</p>
+          <div class="sheet__foot">
+            <div id="msg-code" class="codeview" aria-hidden="true"></div>
+            <div id="send-help" class="help">
+              <ul class="steps">
+                <li><i class="g-dot" aria-hidden="true"></i><span data-i18n-html="help_dot"><b>Short press</b> is a dot</span></li>
+                <li><i class="g-dash" aria-hidden="true"></i><span data-i18n-html="help_dash"><b>Long press</b> is a dash</span></li>
+                <li><i class="g-gap" aria-hidden="true"></i><span data-i18n-html="help_gap"><b>A pause</b> ends the letter</span></li>
+              </ul>
+              <button id="btn-first" class="btn btn--ghost" type="button"><span data-i18n="help_train">New to this? Take lesson 1</span><svg class="ic" aria-hidden="true"><use href="#i-next"/></svg></button>
+            </div>
           </div>
         </div>
 
         <div id="panel-train" class="panel" hidden>
           <div id="train-hub" class="hub">
-            <h2 id="hub-title" class="serif">Lesson 1</h2>
-            <p id="hub-sub" class="hub__sub"></p>
-            <p id="hub-stats" class="muted"></p>
-            <div class="row">
-              <button id="btn-start" class="btn btn--primary" data-i18n="btn_start">Start lesson</button>
-              <button id="btn-sprint" class="btn" data-i18n="btn_sprint">Sprint 60 s</button>
+            <div class="hub__main">
+              <h1 id="hub-title" class="serif">Lesson 1</h1>
+              <p id="hub-sub" class="hub__sub"></p>
+              <p id="hub-stats" class="muted"></p>
+              <div class="row">
+                <button id="btn-start" class="btn btn--primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="btn_start">Start lesson</span></button>
+                <button id="btn-sprint" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span data-i18n="btn_sprint">Sprint 60 s</span></button>
+              </div>
             </div>
-            <p class="muted small" data-i18n="train_hub_hint">Press the key (or Space) to start.</p>
+            <div class="hub__path">
+              <div class="hub__pathhead"><span class="eyebrow" data-i18n="path_title">Your path</span><span id="hub-count" class="muted small"></span></div>
+              <div class="bar"><div id="hub-bar" class="bar__fill"></div></div>
+              <div id="hub-chars" class="path"></div>
+            </div>
           </div>
           <div id="train-task" class="task" hidden>
             <div class="task__head">
               <span id="task-label" class="eyebrow"></span>
-              <span class="task__right"><span id="task-count" class="muted"></span>
-                <button id="btn-exit" class="icon-btn icon-btn--sm" data-i18n-title="btn_exit" title="End lesson" aria-label="End lesson">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+              <span class="task__right"><span id="task-count" class="muted small"></span>
+                <button id="btn-exit" class="mini" type="button" data-i18n-title="btn_exit" title="End lesson" aria-label="End lesson"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></span>
             </div>
             <div id="segments" class="segments"></div>
             <div class="timer"><div id="timer-fill" class="timer__fill"></div></div>
             <div id="task-target" class="target serif"></div>
-            <p id="task-info" class="info"></p>
+            <p id="task-info" class="info" role="status"></p>
             <div id="task-code" class="codeview codeview--center" aria-hidden="true"></div>
           </div>
           <div id="train-summary" class="summary" hidden>
-            <h2 id="sum-title" class="serif"></h2>
-            <div id="sum-stars" class="stars" aria-hidden="true"></div>
-            <p id="sum-line"></p>
-            <p id="sum-note" class="muted"></p>
-            <div class="row">
-              <button id="btn-next" class="btn btn--primary" data-i18n="btn_next">Next lesson</button>
-              <button id="btn-done" class="btn" data-i18n="btn_done">Done</button>
+            <div class="summary__main">
+              <h1 id="sum-title" class="serif"></h1>
+              <p id="sum-line"></p>
+              <p id="sum-note" class="muted"></p>
+              <div class="row">
+                <button id="btn-next" class="btn btn--primary" type="button" data-i18n="btn_next">Next lesson</button>
+                <button id="btn-done" class="btn" type="button" data-i18n="btn_done">Done</button>
+              </div>
             </div>
+            <div id="sum-stars" class="stars" aria-hidden="true"></div>
           </div>
         </div>
       </div>
 
       <div class="work__tree card">
-        <canvas id="tree" role="img" aria-label="Morse code tree"></canvas>
+        <div class="tree__legend muted" aria-hidden="true">
+          <span data-i18n-html="tree_left">{dash} ← &nbsp; {dot} ↓</span>
+          <span data-i18n-html="tree_right">{dot} → &nbsp; {dash} ↓</span>
+        </div>
+        <div class="tree__box"><canvas id="tree" role="img" aria-label="Morse code tree" data-i18n-aria="aria_tree"></canvas></div>
       </div>
 
-      <div class="work__key">
+      <div class="work__key card">
+        <div class="keyhead">
+          <span class="eyebrow" data-i18n="key_title">Key</span>
+          <button id="btn-sound" class="mini" type="button"><svg class="ic" aria-hidden="true"><use id="sound-use" href="#i-sound"/></svg></button>
+        </div>
         <div class="keyrow">
           <div class="side side--left">
-            <button id="btn-back" class="round-btn" data-i18n-title="backspace" title="Delete character" aria-label="Delete character">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>
-            <button id="btn-replay" class="round-btn" data-i18n-title="replay" title="Play again" aria-label="Play again" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+            <button id="btn-back" class="kbtn" type="button" data-i18n-title="backspace" title="Delete character" aria-label="Delete character"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg><span data-i18n="act_back">Delete</span></button>
+            <button id="btn-replay" class="kbtn" type="button" data-i18n-title="replay" title="Play again" aria-label="Play again" hidden><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg><span data-i18n="act_replay">Again</span></button>
           </div>
-          <button id="key" class="key" type="button" data-i18n-aria="key_desc" aria-label="Morse key">
-            <svg viewBox="0 0 200 200" aria-hidden="true">
-              <circle class="key__track" cx="100" cy="100" r="92" />
-              <circle id="key-ring" class="key__ring" cx="100" cy="100" r="92" pathLength="100" />
-              <circle class="key__cap" cx="100" cy="100" r="78" />
-              <circle id="key-dot" class="key__glyph" cx="100" cy="94" r="9" />
-              <rect id="key-dash" class="key__glyph key__glyph--dash" x="78" y="86" width="44" height="16" rx="8" />
-              <text id="key-cap" class="key__caption" x="100" y="138"></text>
-            </svg>
-          </button>
+          <div class="keycell">
+            <button id="key" class="key" type="button" data-i18n-aria="key_desc" aria-label="Morse key">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle class="key__track" cx="100" cy="100" r="92" />
+                <circle id="key-ring" class="key__ring" cx="100" cy="100" r="92" pathLength="100" />
+                <circle class="key__cap" cx="100" cy="100" r="78" />
+                <circle id="key-dot" class="key__glyph" cx="100" cy="94" r="9" />
+                <rect id="key-dash" class="key__glyph key__glyph--dash" x="78" y="86" width="44" height="16" rx="8" />
+                <text id="key-cap" class="key__caption" x="100" y="138"></text>
+              </svg>
+            </button>
+            <div id="choices" class="choices" hidden></div>
+          </div>
           <div class="side side--right">
-            <button id="btn-clear" class="round-btn" data-i18n-title="clear" title="Clear message" aria-label="Clear message">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button>
-            <button id="btn-copy" class="round-btn" data-i18n-title="copy" title="Copy message" aria-label="Copy message">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button>
-            <button id="btn-skip" class="round-btn" data-i18n-title="skip" title="Skip" aria-label="Skip" hidden>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5v14"/></svg></button>
+            <button id="btn-copy" class="kbtn" type="button" data-i18n-title="copy" title="Copy message" aria-label="Copy message"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="act_copy">Copy</span></button>
+            <button id="btn-clear" class="kbtn" type="button" title="Clear message" aria-label="Clear message"><svg class="ic" aria-hidden="true"><use id="clear-use" href="#i-trash"/></svg><span id="clear-txt">Clear</span></button>
+            <button id="btn-skip" class="kbtn" type="button" data-i18n-title="skip" title="Skip" aria-label="Skip" hidden><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg><span data-i18n="skip">Skip</span></button>
           </div>
         </div>
-        <div id="choices" class="choices" hidden></div>
+        <p id="key-tip" class="keytip muted"></p>
       </div>
     </section>
 
@@ -185,32 +228,43 @@
     <section id="view-stats" class="page" hidden>
       <h1 class="serif" data-i18n="stats_title">Statistics</h1>
       <div class="stat-cards">
-        <div class="stat"><b id="st-lessons">0</b><span data-i18n="stat_lessons">Lessons</span></div>
-        <div class="stat"><b id="st-streak">0</b><span data-i18n="stat_streak">Day streak</span></div>
-        <div class="stat"><b id="st-sprint">0</b><span data-i18n="stat_sprint">Best sprint</span></div>
-        <div class="stat"><b id="st-time">0 min</b><span data-i18n="stat_time">Practice time</span></div>
+        <div class="stat card"><svg class="ic" aria-hidden="true"><use href="#i-train"/></svg><b id="st-lessons">0</b><span data-i18n="stat_lessons">Lessons</span></div>
+        <div class="stat card"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><b id="st-streak">0</b><span data-i18n="stat_streak">Day streak</span></div>
+        <div class="stat card"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><b id="st-sprint">0</b><span data-i18n="stat_sprint">Best sprint</span></div>
+        <div class="stat card"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><b id="st-time">0 min</b><span data-i18n="stat_time">Practice time</span></div>
       </div>
-      <h2 class="eyebrow eyebrow--red" data-i18n="stat_chart">Target pace in recent lessons (WPM)</h2>
-      <div class="card chart"><svg id="st-chart" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <p id="st-chart-empty" class="muted center" data-i18n="stat_chart_empty">Finish a few lessons to see your progress here.</p></div>
-      <h2 class="eyebrow eyebrow--red" data-i18n="stat_chars">Characters</h2>
-      <p class="muted" data-i18n="stat_chars_desc">Accuracy of recent attempts and keying pace. Tap a character to hear it.</p>
-      <p id="st-weak"></p>
-      <div id="st-grid" class="char-grid"></div>
+      <div class="split">
+        <div class="card box">
+          <h2 data-i18n="stat_chart">Target pace in recent lessons (WPM)</h2>
+          <svg id="st-chart" class="chart" role="img" aria-label="" hidden></svg>
+          <div id="st-chart-empty" class="empty">
+            <p class="muted" data-i18n="stat_chart_empty">Finish a few lessons to see your progress here.</p>
+            <button id="st-go" class="btn btn--primary" type="button"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="btn_start">Start lesson</span></button>
+          </div>
+        </div>
+        <div class="card box">
+          <h2 data-i18n="stat_weak_title">Worth practising</h2>
+          <div id="st-weak" class="weaklist"></div>
+          <p id="st-weak-note" class="muted"></p>
+        </div>
+      </div>
+      <div class="card box">
+        <div class="box__head">
+          <h2 data-i18n="stat_chars">Characters</h2>
+          <p class="key-legend muted small"><i class="lg lg--good"></i><span data-i18n="lg_good">90% and more</span><i class="lg lg--weak"></i><span data-i18n="lg_weak">below 70%</span></p>
+        </div>
+        <p class="muted" data-i18n="stat_chars_desc">Accuracy of recent attempts and keying pace. Tap a character to hear it.</p>
+        <div id="st-grid" class="char-grid"></div>
+        <div id="st-off" class="locked"><span class="muted small" data-i18n="lg_off">Not unlocked yet</span><span id="st-locked" class="path"></span></div>
+      </div>
     </section>
 
     <!-- ALPHABET / GUIDE (static content, readable without JS) -->
-    <section id="view-ref" class="page" hidden>
-      <h1 class="serif" data-i18n="howto_title">How to key</h1>
-      <ol class="howto">
-        <li data-i18n-html="howto_1">Short press {dot} = dot, longer press {dash} = dash. The ring around the key shows when a dot turns into a dash.</li>
-        <li data-i18n="howto_2">After releasing, the ring counts down to confirming the letter, then (blue) to the end of the word.</li>
-        <li data-i18n-html="howto_3">The tree: start at the antenna. Right side — dots {dot} go across, dashes {dash} go down. Left side — dashes {dash} go across, dots {dot} go down. The path from the antenna to a letter is its code.</li>
-        <li data-i18n="howto_4">8 dots = error sign (deletes the word). On a computer you can key with the Space bar.</li>
-        <li data-i18n="howto_5">The speed adapts to you. Training unlocks new characters once the previous ones go well.</li>
-      </ol>
-      <p class="muted" data-i18n="howto_6">Tap a character below to hear it.</p>
-      <div id="ref-groups"><!--REF-->
+    <section id="view-ref" class="page page--side" hidden>
+      <div class="page__main">
+        <h1 class="serif" data-i18n="tab_ref">Alphabet</h1>
+        <p class="muted" data-i18n="howto_6">Tap a character to hear it.</p>
+        <div id="ref-groups"><!--REF-->
 <h2 class="eyebrow eyebrow--red" data-i18n="group_letters">Letters</h2>
 <div class="ref-grid"><button class="ref" data-sym="A"><b>A</b><span>· −</span></button><button class="ref" data-sym="B"><b>B</b><span>− · · ·</span></button><button class="ref" data-sym="C"><b>C</b><span>− · − ·</span></button><button class="ref" data-sym="D"><b>D</b><span>− · ·</span></button><button class="ref" data-sym="E"><b>E</b><span>·</span></button><button class="ref" data-sym="F"><b>F</b><span>· · − ·</span></button><button class="ref" data-sym="G"><b>G</b><span>− − ·</span></button><button class="ref" data-sym="H"><b>H</b><span>· · · ·</span></button><button class="ref" data-sym="I"><b>I</b><span>· ·</span></button><button class="ref" data-sym="J"><b>J</b><span>· − − −</span></button><button class="ref" data-sym="K"><b>K</b><span>− · −</span></button><button class="ref" data-sym="L"><b>L</b><span>· − · ·</span></button><button class="ref" data-sym="M"><b>M</b><span>− −</span></button><button class="ref" data-sym="N"><b>N</b><span>− ·</span></button><button class="ref" data-sym="O"><b>O</b><span>− − −</span></button><button class="ref" data-sym="P"><b>P</b><span>· − − ·</span></button><button class="ref" data-sym="Q"><b>Q</b><span>− − · −</span></button><button class="ref" data-sym="R"><b>R</b><span>· − ·</span></button><button class="ref" data-sym="S"><b>S</b><span>· · ·</span></button><button class="ref" data-sym="T"><b>T</b><span>−</span></button><button class="ref" data-sym="U"><b>U</b><span>· · −</span></button><button class="ref" data-sym="V"><b>V</b><span>· · · −</span></button><button class="ref" data-sym="W"><b>W</b><span>· − −</span></button><button class="ref" data-sym="X"><b>X</b><span>− · · −</span></button><button class="ref" data-sym="Y"><b>Y</b><span>− · − −</span></button><button class="ref" data-sym="Z"><b>Z</b><span>− − · ·</span></button></div>
 <h2 class="eyebrow eyebrow--red" data-i18n="group_digits">Digits</h2>
@@ -220,6 +274,17 @@
 <h2 class="eyebrow eyebrow--red" data-i18n="group_punct">Punctuation</h2>
 <div class="ref-grid"><button class="ref" data-sym="."><b>.</b><span>· − · − · −</span></button><button class="ref" data-sym=","><b>,</b><span>− − · · − −</span></button><button class="ref" data-sym="?"><b>?</b><span>· · − − · ·</span></button><button class="ref" data-sym="/"><b>/</b><span>− · · − ·</span></button><button class="ref" data-sym="="><b>=</b><span>− · · · −</span></button><button class="ref" data-sym="!"><b>!</b><span>− · − · − −</span></button><button class="ref" data-sym="'"><b>'</b><span>· − − − − ·</span></button><button class="ref" data-sym="&quot;"><b>&quot;</b><span>· − · · − ·</span></button><button class="ref" data-sym="("><b>(</b><span>− · − − ·</span></button><button class="ref" data-sym=")"><b>)</b><span>− · − − · −</span></button><button class="ref" data-sym=":"><b>:</b><span>− − − · · ·</span></button><button class="ref" data-sym=";"><b>;</b><span>− · − · − ·</span></button><button class="ref" data-sym="+"><b>+</b><span>· − · − ·</span></button><button class="ref" data-sym="-"><b>-</b><span>− · · · · −</span></button><button class="ref" data-sym="@"><b>@</b><span>· − − · − ·</span></button><button class="ref" data-sym="&amp;"><b>&amp;</b><span>· − · · ·</span></button><button class="ref" data-sym="_"><b>_</b><span>· · − − · −</span></button></div>
 <!--/REF--></div>
+      </div>
+      <aside class="page__side card box">
+        <h2 class="serif" data-i18n="howto_title">How to key</h2>
+        <ol class="howto">
+          <li data-i18n-html="howto_1">Short press {dot} = dot, longer press {dash} = dash. The ring around the key shows when a dot turns into a dash.</li>
+          <li data-i18n="howto_2">After you let go, the ring counts down to the end of the letter, then (in blue) to the end of the word.</li>
+          <li data-i18n-html="howto_3">The tree starts at the antenna. On the right, dots {dot} go across and dashes {dash} go down. On the left, dashes {dash} go across and dots {dot} go down. The path from the antenna to a letter is its code.</li>
+          <li data-i18n="howto_4">8 dots are the error sign: it deletes the word. On a computer you can key with the Space bar.</li>
+          <li data-i18n="howto_5">The speed adapts to you. Training unlocks new characters once the previous ones go well.</li>
+        </ol>
+      </aside>
     </section>
 
     <!-- SETTINGS -->
@@ -229,7 +294,7 @@
     </section>
   </main>
 
-  <noscript><p class="page">Morse Trainer needs JavaScript to run the key, the sound and the lessons. The alphabet table above works without it.</p></noscript>
+  <noscript><p class="page">Morse Trainer needs JavaScript to run the key, the sound and the lessons.</p></noscript>
 
   <footer class="foot">
     <span>© 2026 <a href="https://gamestheory.org/">gamestheory.org</a></span>
@@ -239,15 +304,13 @@
     </span>
   </footer>
 
-  <div id="android" class="modal" role="dialog" aria-modal="true" aria-labelledby="android-h" hidden>
+  <dialog id="android" class="modal" aria-labelledby="android-h">
     <div class="modal__card">
-      <button id="android-close" class="icon-btn icon-btn--sm modal__x" aria-label="Close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="android-close" class="mini modal__x" type="button" data-i18n-title="close" title="Close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       <h2 id="android-h" class="serif" data-i18n="android_h">Morse Trainer for Android</h2>
       <p class="muted" data-i18n="android_intro">The same trainer as a phone app: works offline, the volume button can act as the key, vibration while keying.</p>
-      <a class="btn btn--primary btn--big" href="https://github.com/caspar-11-code/morse-trainer/releases/latest/download/MorseTrainer.apk" rel="noopener">
-        <span data-i18n="android_download">Download APK (Android 8+)</span></a>
-      <h3 class="eyebrow eyebrow--red" data-i18n="android_how">How to install (outside Google Play)</h3>
+      <a class="btn btn--primary btn--big" href="https://github.com/caspar-11-code/morse-trainer/releases/latest/download/MorseTrainer.apk" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-android"/></svg><span data-i18n="android_download">Download APK (Android 8+)</span></a>
+      <h3 data-i18n="android_how">How to install (outside Google Play)</h3>
       <ol class="howto">
         <li data-i18n="android_s1">Open the downloaded MorseTrainer.apk file (notification or Downloads).</li>
         <li data-i18n="android_s2">If Android asks, allow “Install unknown apps” for your browser or file manager.</li>
@@ -256,12 +319,12 @@
       </ol>
       <p class="small muted"><a href="https://github.com/caspar-11-code/morse-trainer/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="android_release">All versions and release notes on GitHub</a></p>
     </div>
-  </div>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <div id="notice" class="notice" hidden>
     <p data-i18n="notice_text">This site stores your settings and training progress only in your browser.</p>
-    <button id="notice-ok" class="btn btn--primary" data-i18n="notice_ok">OK</button>
+    <button id="notice-ok" class="btn btn--primary" type="button" data-i18n="notice_ok">OK</button>
   </div>
 </body>
 </html>

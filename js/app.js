@@ -1,9 +1,10 @@
-// Morse Trainer — web app entry: key input (pointer / touch / Space), send mode, tabs, settings, stats, persistence.
-import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js';
-import { ToneEngine } from './audio.js';
-import { TreeView } from './treeview.js';
-import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js';
-import { t, setLang, getLang, detectLang, plural } from './i18n.js';
+// Morse Trainer, web app entry: key input (pointer / touch / Space), send mode, views, settings, stats, persistence.
+// Every import carries the same ?v= as in index.html, so a browser never mixes modules from two releases.
+import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=5';
+import { ToneEngine } from './audio.js?v=5';
+import { TreeView } from './treeview.js?v=5';
+import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=5';
+import { t, setLang, getLang, detectLang } from './i18n.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 function takeUrlLang() {
@@ -116,9 +117,12 @@ function renderCode(el, code, symbol, cls) {
   if (symbol) html += `<span class="arrow">→</span><span class="sym ${cls || ''}">${escapeHtml(symbol)}</span>`;
   el.innerHTML = html;
 }
+/** Texts may carry a few marks: {dot} {dash} = drawn elements, {b} = bold, {k} = a keyboard key. */
 function withGlyphs(s) {
-  return escapeHtml(s).replace(/\{dot\}/g, '<i class="i-dot"></i>').replace(/\{dash\}/g, '<i class="i-dash"></i>');
+  return escapeHtml(s).replace(/\{dot\}/g, '<i class="i-dot"></i>').replace(/\{dash\}/g, '<i class="i-dash"></i>')
+    .replace(/\{(\/?)b\}/g, '<$1b>').replace(/\{(\/?)k\}/g, '<$1kbd>');
 }
+const setIcon = (useId, name) => $(useId).setAttribute('href', '#i-' + name);
 
 // ------------------------------------------------------------------ send mode
 function commitWord() {
@@ -133,20 +137,24 @@ function renderSendCode() {
   const code = decoder.code;
   const e = code ? alphabet.decode(code) : null;
   renderCode($('msg-code'), code, code ? (e ? e.symbol : '?') : null, e ? '' : 'bad');
+  $('send-help').hidden = !!(message || word || code);
 }
 function renderSend() {
-  $('msg-text').textContent = message;
+  const box = $('msg-text');
+  box.textContent = message;
+  box.scrollTop = box.scrollHeight;
   $('msg-word').textContent = word;
-  $('send-help').hidden = !!(message || word);
+  $('msg-word').parentElement.classList.toggle('long', word.length > 11);
+  $('msg-ph').hidden = !!(message || word);
+  $('btn-first').hidden = trainer.lessonsDone > 0;
   renderSendCode();
   updateKeyHint();
-  const clr = $('btn-clear');
-  clr.classList.toggle('undo', undoText != null);
-  clr.title = t(undoText != null ? 'undo' : 'clear');
+  const undo = undoText != null, clr = $('btn-clear');
+  clr.classList.toggle('undo', undo);
+  clr.title = t(undo ? 'undo' : 'clear');
   clr.setAttribute('aria-label', clr.title);
-  clr.innerHTML = undoText != null
-    ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>'
-    : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>';
+  setIcon('clear-use', undo ? 'undo' : 'trash');
+  $('clear-txt').textContent = t(undo ? 'act_undo' : 'act_clear');
 }
 function backspace(wholeWord) {
   decoder.reset();
@@ -247,17 +255,22 @@ $('btn-clear').addEventListener('click', clearOrUndo);
 $('btn-copy').addEventListener('click', copyMessage);
 $('btn-replay').addEventListener('click', () => { tone.ensure(); training.replay(); });
 $('btn-skip').addEventListener('click', () => training.skip());
+$('btn-first').addEventListener('click', () => setView('train'));
+$('st-go').addEventListener('click', () => setView('train'));
 
 // ------------------------------------------------------------------ choices (what do you hear?)
 function showChoices(on, options, words, onPick) {
   const box = $('choices');
   box.hidden = !on;
-  $('key').style.visibility = on ? 'hidden' : '';
+  keyEl.hidden = on;                 // the answers take the place of the key
+  updateTip();
   if (!on) return;
   box.innerHTML = '';
   options.forEach((opt, i) => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.className = 'choice' + (words ? ' word' : '');
+    b.dataset.n = i + 1;
     b.textContent = opt;
     b.addEventListener('click', () => onPick(i));
     box.appendChild(b);
@@ -266,6 +279,16 @@ function showChoices(on, options, words, onPick) {
 function markChoices(good, bad) {
   const btns = $('choices').querySelectorAll('.choice');
   btns.forEach((b, i) => { b.disabled = true; if (i === good) b.classList.add('good'); if (i === bad) b.classList.add('bad'); });
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!/^[1-4]$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e) || $('choices').hidden || view !== 'train') return;
+  $('choices').querySelectorAll('.choice')[Number(e.key) - 1]?.click();
+});
+/** One line under the key: what to do right now. */
+function updateTip() {
+  const start = mode === 'train' && $('train-task').hidden;
+  $('key-tip').innerHTML = `<span>${withGlyphs(t(!$('choices').hidden ? 'tip_choose' : start ? 'tip_start' : 'tip_space'))}</span>`;
 }
 
 // ------------------------------------------------------------------ frame loop: key ring, decoder timing, training
@@ -312,10 +335,12 @@ function setView(v, push = true) {
   tone.stopPlayback();
   if (view === 'train' && v !== 'train') training.exit();
   view = v;
-  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+  document.body.dataset.view = v;
+  document.querySelectorAll('.tab').forEach((b) => { if (b.dataset.view === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   for (const id of new Set(Object.values(views))) $(id).hidden = id !== views[v];
   if (v === 'send' || v === 'train') {
     mode = v;
+    $('view-work').dataset.mode = v;
     $('panel-send').hidden = v !== 'send';
     $('panel-train').hidden = v !== 'train';
     $('btn-back').hidden = v !== 'send';
@@ -329,10 +354,11 @@ function setView(v, push = true) {
     if (v === 'train') training.enter();
     else { $('btn-replay').hidden = true; $('btn-skip').hidden = true; showChoices(false); renderSend(); }
     updateCaption();
+    updateTip();
   } else if (v === 'stats') renderStats();
   else if (v === 'ref') renderRef();
   else if (v === 'settings') renderSettings();
-  if (push) history.replaceState(null, '', v === 'send' ? location.pathname : '#' + v);
+  if (push) { history.replaceState(null, '', v === 'send' ? location.pathname : '#' + v); window.scrollTo(0, 0); }
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === 'android') { showAndroid(true); return; } setView(h || 'send', false); });
@@ -346,88 +372,114 @@ function renderStats() {
   $('st-sprint').textContent = tr.bestSprint;
   const min = Math.round(tr.totalMs / 60000);
   $('st-time').textContent = min >= 60 ? t('stat_time_value', Math.floor(min / 60), min % 60) : t('stat_time_min', min);
-  // chart
-  const h = tr.history, svg = $('st-chart');
-  $('st-chart-empty').hidden = h.length >= 2;
-  svg.style.display = h.length >= 2 ? '' : 'none';
-  if (h.length >= 2) {
-    const vals = h.map((x) => x.wpm);
-    let lo = Math.floor(Math.min(...vals) / 5) * 5, hi = Math.ceil(Math.max(...vals) / 5) * 5;
-    if (hi - lo < 10) hi = lo + 10;
-    const W = 600, H = 220, L = 34, R = 10, T = 10, B = 20;
-    const x = (i) => L + (i * (W - L - R)) / (h.length - 1);
-    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-    let grid = '';
-    for (let v = lo; v <= hi; v += 5) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="4" y="${y(v) + 4}">${v}</text>`;
-    const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-    svg.innerHTML = `${grid}<polygon points="${L},${H - B} ${pts} ${W - R},${H - B}" fill="var(--dash)" opacity=".12"/>`
-      + `<polyline points="${pts}" fill="none" stroke="var(--dash)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`
-      + `<circle cx="${x(vals.length - 1)}" cy="${y(vals[vals.length - 1])}" r="5" fill="var(--dash)"/>`;
-  }
-  const weak = tr.weakest(5);
-  const wEl = $('st-weak');
-  wEl.textContent = weak.length ? t('stat_weakest', weak.join(' ')) : t('stat_all_good');
-  wEl.style.color = weak.length ? 'var(--warn)' : 'var(--good)';
-  $('st-grid').innerHTML = tr.charInfo().map((c) => {
-    const cls = !c.unlocked ? 'locked' : c.recent < 0 ? '' : c.recent >= 0.9 ? 'great' : c.recent < 0.7 ? 'weak' : '';
-    const acc = c.recent < 0 ? '—' : Math.round(c.recent * 100) + '%';
-    const w = c.wpm > 0 ? Math.round(c.wpm) + ' WPM' : '';
-    return `<button class="cc ${cls}" data-sym="${escapeHtml(c.symbol)}"><b>${escapeHtml(c.symbol)}</b><span>${acc}</span><span>${w}</span></button>`;
+  renderChart();
+  const weak = tr.weakest(5), info = tr.charInfo();
+  $('st-weak').innerHTML = weak.map((c) => `<button class="weak__c serif" type="button" data-sym="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('');
+  $('st-weak-note').textContent = weak.length ? '' : t(info.some((c) => c.attempts >= 3) ? 'stat_all_good' : 'stat_weak_none');
+  const locked = info.filter((c) => !c.unlocked);
+  $('st-off').hidden = !locked.length;
+  $('st-locked').innerHTML = locked.map((c) => `<button class="pc off" type="button" data-sym="${escapeHtml(c.symbol)}">${escapeHtml(c.symbol)}</button>`).join('');
+  $('st-grid').innerHTML = info.filter((c) => c.unlocked).map((c) => {
+    const known = c.recent >= 0, pct = known ? Math.round(c.recent * 100) : 0;
+    const cls = !known ? '' : c.recent >= 0.9 ? 'great' : c.recent < 0.7 ? 'weak' : 'mid';
+    return `<button class="cc ${cls}" type="button" data-sym="${escapeHtml(c.symbol)}"><b>${escapeHtml(c.symbol)}</b>`
+      + `<svg class="cc__bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="4"/><rect class="v" width="${pct}" height="4"/></svg>`
+      + `<span>${known ? pct + '%' : t('stat_new')}</span><span>${known && c.wpm > 0 ? Math.round(c.wpm) + ' WPM' : ''}</span></button>`;
   }).join('');
 }
-function playSymbol(sym) {
+function renderChart() {
+  const h = trainer.history, svg = $('st-chart'), on = h.length >= 2;
+  $('st-chart-empty').hidden = on;
+  $('st-go').hidden = trainer.lessonsDone > 0;
+  svg.toggleAttribute('hidden', !on);
+  if (!on) return;
+  const vals = h.map((x) => x.wpm), last = vals.length - 1;
+  let lo = Math.floor(Math.min(...vals) / 5) * 5, hi = Math.ceil(Math.max(...vals) / 5) * 5;
+  if (hi - lo < 10) hi = lo + 10;
+  const W = Math.max(260, svg.clientWidth || 600), H = 210, L = 30, R = 34, T = 12, B = 12;
+  const x = (i) => L + (i * (W - L - R)) / last, y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  let grid = '';
+  for (let v = lo; v <= hi; v += 5) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', t('chart_label', vals.length, Math.round(vals[0]), Math.round(vals[last])));
+  svg.innerHTML = `${grid}<polygon points="${L},${H - B} ${pts} ${W - R},${H - B}"/><polyline points="${pts}"/>`
+    + `<circle cx="${x(last)}" cy="${y(vals[last])}" r="4.5"/><text class="now" x="${x(last) + 10}" y="${y(vals[last]) + 5}">${Math.round(vals[last])}</text>`;
+}
+let playedBtn = null, playedTimer = 0;
+/** Plays one character; the tile that was tapped stays lit while it sounds. */
+function playSymbol(sym, btn) {
   const code = MorseAlphabet.codeOfAny(sym);
   if (!code) return;
-  tone.play(Timing.codeSequence(code, Math.max(12, S.charWpm)));
+  const seq = Timing.codeSequence(code, Math.max(12, S.charWpm));
+  const lead = tone.play(seq);
+  clearTimeout(playedTimer);
+  playedBtn?.classList.remove('playing');
+  playedBtn = btn || null;
+  if (!btn) return;
+  btn.classList.add('playing');
+  playedTimer = setTimeout(() => btn.classList.remove('playing'), lead + Timing.totalMs(seq) + 120);
 }
-$('st-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-sym]'); if (b) playSymbol(b.dataset.sym); });
+for (const id of ['st-grid', 'st-locked', 'st-weak', 'ref-groups', 'hub-chars']) {
+  $(id).addEventListener('click', (e) => { const b = e.target.closest('[data-sym]'); if (b) { tone.ensure(); playSymbol(b.dataset.sym, b); } });
+}
 
 // ------------------------------------------------------------------ alphabet page
 function renderRef() {
   document.querySelectorAll('#ref-groups .ref').forEach((b) => {
     const e = MorseAlphabet.all().find((x) => x.symbol === b.dataset.sym);
     b.classList.toggle('off', !!e && ((e.category === 'POLISH' && !S.polish) || (e.category === 'PUNCTUATION' && !S.punct)));
+    const code = b.querySelector('span');
+    if (e && !code.dataset.drawn) {   // the static table has the code as text; draw it as real dots and dashes
+      code.dataset.drawn = '1';
+      b.setAttribute('aria-label', e.symbol + ' ' + code.textContent);
+      code.innerHTML = glyphHtml(e.code);
+    }
   });
 }
-$('ref-groups').addEventListener('click', (e) => { const b = e.target.closest('[data-sym]'); if (b) playSymbol(b.dataset.sym); });
 
 // ------------------------------------------------------------------ settings
 function renderSettings() {
   const f = $('settings-form');
-  const chips = (key, opts, onChange) => `<div class="chips" data-key="${key}">${opts.map(([v, label]) => `<button class="chip" data-v="${v}" aria-pressed="${String(S[key]) === String(v)}">${label}</button>`).join('')}</div>`;
-  const sw = (key) => `<button class="switch" role="switch" data-key="${key}" aria-checked="${!!S[key]}" aria-label="${key}"></button>`;
-  const range = (key, min, max, step, fmt) => `<span class="row-inline"><input type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${S[key]}"><output data-for="${key}">${fmt(S[key])}</output></span>`;
+  const chips = (key, opts) => `<div class="chips" role="group" aria-label="${escapeHtml(t(key === 'timeMode' ? 'time_limit' : key === 'lang' ? 'language' : key))}" data-key="${key}">${opts.map(([v, label]) => `<button class="chip" type="button" data-v="${v}" aria-pressed="${String(S[key]) === String(v)}">${label}</button>`).join('')}</div>`;
+  const sw = (key, label) => `<button class="switch" type="button" role="switch" data-key="${key}" aria-checked="${!!S[key]}" aria-label="${escapeHtml(label)}"></button>`;
+  const range = (key, label, min, max, step, fmt) => `<span class="row-inline"><input type="range" data-key="${key}" aria-label="${escapeHtml(label)}" min="${min}" max="${max}" step="${step}" value="${S[key]}"><output data-for="${key}">${fmt(S[key])}</output></span>`;
   const set = (title, desc, ctl) => `<div class="set"><div class="set__txt"><b>${title}</b>${desc ? `<small>${desc}</small>` : ''}</div>${ctl}</div>`;
+  const swRow = (title, desc, key) => set(title, desc, sw(key, title));
+  const rangeRow = (title, desc, key, ...a) => set(title, desc, range(key, title, ...a));
+  const card = (title, ...rows) => `<section class="card box"><h2>${title}</h2>${rows.join('')}</section>`;
   const pct = (v) => Math.round(v * 100) + '%';
   const wpm = (v) => v + ' WPM';
   const hz = (v) => v + ' Hz';
-  f.innerHTML =
-    `<h2 class="eyebrow eyebrow--red">${t('sec_look')}</h2>`
-    + set(t('theme'), '', chips('theme', [['system', t('theme_system')], ['light', t('theme_light')], ['dark', t('theme_dark')]]))
-    + set(t('language'), '', chips('lang', [['en', 'English'], ['pl', 'Polski']]))
-    + `<h2 class="eyebrow eyebrow--red">${t('sec_sound')}</h2>`
-    + set(t('sound_on'), '', sw('sound'))
-    + set(t('tone_pitch'), '', range('freq', 400, 1000, 10, hz))
-    + set(t('volume'), '', range('volume', 0.1, 1, 0.05, pct))
-    + `<h2 class="eyebrow eyebrow--red">${t('sec_speed')}</h2>`
-    + set(t('adaptive'), t('adaptive_desc'), sw('adaptive'))
-    + set(t('start_wpm'), t('start_wpm_desc'), range('startWpm', 5, 40, 1, wpm))
-    + set(t('tolerance'), t('tolerance_desc'), range('tolerance', 0.6, 3, 0.1, pct))
-    + set(t('forget_speed'), t('forget_speed_desc'), `<button class="btn" id="btn-forget">${t('forget_speed')}</button>`)
-    + `<h2 class="eyebrow eyebrow--red">${t('sec_chars')}</h2>`
-    + set(t('polish'), t('polish_desc'), sw('polish'))
-    + set(t('punct'), t('punct_desc'), sw('punct'))
-    + `<h2 class="eyebrow eyebrow--red">${t('sec_training')}</h2>`
-    + set(t('source'), '', chips('source', [['POLISH', t('source_pl')], ['ENGLISH', t('source_en')], ['HAM', t('source_ham')], ['MIXED', t('source_mixed')]]))
-    + set(t('hints'), t('hints_desc'), chips('hints', [[0, t('hints_always')], [1, t('hints_error')], [2, t('hints_never')]]))
-    + set(t('train_tree'), t('train_tree_desc'), sw('trainTree'))
-    + set(t('char_wpm'), t('char_wpm_desc'), range('charWpm', 10, 35, 1, wpm))
-    + set(t('time_limit'), t('time_limit_desc'), chips('timeMode', [[0, t('time_auto')], [1, t('time_always')], [2, t('time_off')]]))
-    + set(t('level'), t('level_desc'), `<span class="row-inline"><input type="range" id="level" min="2" max="${trainer.total()}" step="1" value="${trainer.unlocked}"><output id="level-out">${trainer.unlocked} / ${trainer.total()}</output></span>`)
-    + set(t('reset'), t('reset_desc'), `<button class="btn btn--danger" id="btn-reset">${t('reset')}</button>`)
-    + `<h2 class="eyebrow eyebrow--red">${t('sec_about')}</h2>`
-    + `<p class="muted">${escapeHtml(t('about_text'))}</p><p class="muted small">${escapeHtml(t('licenses'))}</p>`
-    + `<p><button class="btn" id="btn-clear-data">${t('clear_data')}</button></p>`;
+  f.innerHTML = '<div class="setcol">'
+    + card(t('sec_look'),
+      set(t('theme'), '', chips('theme', [['system', t('theme_system')], ['light', t('theme_light')], ['dark', t('theme_dark')]])),
+      set(t('language'), '', chips('lang', [['en', 'English'], ['pl', 'Polski']])))
+    + card(t('sec_sound'),
+      swRow(t('sound_on'), '', 'sound'),
+      rangeRow(t('tone_pitch'), '', 'freq', 400, 1000, 10, hz),
+      rangeRow(t('volume'), '', 'volume', 0.1, 1, 0.05, pct))
+    + card(t('sec_speed'),
+      swRow(t('adaptive'), t('adaptive_desc'), 'adaptive'),
+      rangeRow(t('start_wpm'), t('start_wpm_desc'), 'startWpm', 5, 40, 1, wpm),
+      rangeRow(t('tolerance'), t('tolerance_desc'), 'tolerance', 0.6, 3, 0.1, pct),
+      set(t('forget_speed'), t('forget_speed_desc'), `<button class="btn" type="button" id="btn-forget">${t('forget_speed')}</button>`))
+    + '</div><div class="setcol">'
+    + card(t('sec_training'),
+      set(t('source'), '', chips('source', [['POLISH', t('source_pl')], ['ENGLISH', t('source_en')], ['HAM', t('source_ham')], ['MIXED', t('source_mixed')]])),
+      set(t('hints'), t('hints_desc'), chips('hints', [[0, t('hints_always')], [1, t('hints_error')], [2, t('hints_never')]])),
+      swRow(t('train_tree'), t('train_tree_desc'), 'trainTree'),
+      rangeRow(t('char_wpm'), t('char_wpm_desc'), 'charWpm', 10, 35, 1, wpm),
+      set(t('time_limit'), t('time_limit_desc'), chips('timeMode', [[0, t('time_auto')], [1, t('time_always')], [2, t('time_off')]])),
+      set(t('level'), t('level_desc'), `<span class="row-inline"><input type="range" id="level" aria-label="${escapeHtml(t('level'))}" min="2" max="${trainer.total()}" step="1" value="${trainer.unlocked}"><output id="level-out">${trainer.unlocked} / ${trainer.total()}</output></span>`),
+      set(t('reset'), t('reset_desc'), `<button class="btn btn--danger" type="button" id="btn-reset">${t('reset')}</button>`))
+    + card(t('sec_chars'),
+      swRow(t('polish'), t('polish_desc'), 'polish'),
+      swRow(t('punct'), t('punct_desc'), 'punct'))
+    + card(t('sec_about'),
+      `<p class="muted">${escapeHtml(t('about_text'))}</p><p class="muted small">${escapeHtml(t('licenses'))}</p>`,
+      `<button class="btn" type="button" id="btn-clear-data">${t('clear_data')}</button>`)
+    + '</div>';
 
   f.querySelectorAll('.chips').forEach((box) => box.addEventListener('click', (e) => {
     const b = e.target.closest('.chip');
@@ -435,14 +487,16 @@ function renderSettings() {
     const key = box.dataset.key;
     const raw = b.dataset.v;
     S[key] = /^\d+$/.test(raw) ? Number(raw) : raw;
+    box.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
     onSettingChanged(key);
-    renderSettings();
+    if (key === 'source') syncLevel();
   }));
   f.querySelectorAll('.switch').forEach((b) => b.addEventListener('click', () => {
     const key = b.dataset.key;
     S[key] = !S[key];
     b.setAttribute('aria-checked', String(S[key]));
     onSettingChanged(key);
+    if (key === 'polish' || key === 'punct') syncLevel();
   }));
   f.querySelectorAll('input[type=range][data-key]').forEach((inp) => {
     const out = f.querySelector(`output[data-for="${inp.dataset.key}"]`);
@@ -450,6 +504,11 @@ function renderSettings() {
     inp.addEventListener('input', () => { S[inp.dataset.key] = Number(inp.value); out.textContent = fmt(Number(inp.value)); onSettingChanged(inp.dataset.key); });
     if (inp.dataset.key === 'freq' || inp.dataset.key === 'volume') inp.addEventListener('change', () => playSymbol('E'));
   });
+  function syncLevel() {               // the number of characters depends on the sets switched on
+    const l = $('level');
+    l.max = trainer.total(); l.value = trainer.unlocked;
+    $('level-out').textContent = `${trainer.unlocked} / ${trainer.total()}`;
+  }
   $('level').addEventListener('input', (e) => {
     trainer.setUnlocked(Number(e.target.value));
     $('level-out').textContent = `${trainer.unlocked} / ${trainer.total()}`;
@@ -491,14 +550,34 @@ function onSettingChanged(key) {
 
 // ------------------------------------------------------------------ theme, language, tone
 const media = window.matchMedia('(prefers-color-scheme: dark)');
+const isDark = () => S.theme === 'dark' || (S.theme === 'system' && media.matches);
 function applyTheme() {
-  const dark = S.theme === 'dark' || (S.theme === 'system' && media.matches);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const dark = isDark(), root = document.documentElement;
+  root.classList.add('no-anim');          // every colour changes at once, nothing fades piece by piece
+  root.dataset.theme = dark ? 'dark' : 'light';
   document.querySelector('meta[name=theme-color]').setAttribute('content', dark ? '#15130f' : '#f3eee4');
+  setIcon('theme-use', dark ? 'sun' : 'moon');
+  const b = $('btn-theme');
+  b.title = t(dark ? 'theme_to_light' : 'theme_to_dark');
+  b.setAttribute('aria-label', b.title);
   tree.readColors();
+  setTimeout(() => root.classList.remove('no-anim'), 60);
 }
 media.addEventListener?.('change', () => { if (S.theme === 'system') applyTheme(); });
-function applyTone() { tone.enabled = S.sound; tone.freq = S.freq; tone.volume = S.volume; }
+$('btn-theme').addEventListener('click', () => {
+  S.theme = isDark() ? 'light' : 'dark';
+  onSettingChanged('theme');
+  if (view === 'settings') renderSettings();
+});
+function applyTone() {
+  tone.setEnabled(S.sound); tone.freq = S.freq; tone.volume = S.volume;
+  setIcon('sound-use', S.sound ? 'sound' : 'mute');
+  const b = $('btn-sound');
+  b.classList.toggle('off', !S.sound);
+  b.title = t(S.sound ? 'sound_mute' : 'sound_unmute');
+  b.setAttribute('aria-label', b.title);
+}
+$('btn-sound').addEventListener('click', () => { S.sound = !S.sound; onSettingChanged('sound'); });
 function applyLang() {
   setLang(S.lang);
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -509,12 +588,15 @@ function applyLang() {
   $('btn-lang').title = t('lang_switch');
   // Links back to the hub carry the language, so gamestheory.org opens in the same one.
   document.querySelectorAll('a[href^="https://gamestheory.org/"]').forEach((a) => { a.href = 'https://gamestheory.org/?lang=' + getLang(); });
-  document.title = getLang() === 'pl' ? 'Morse Trener — nauka alfabetu Morse\'a jednym przyciskiem | Games Theory' : 'Morse Trainer — learn Morse code with one button | Games Theory';
+  document.title = t('doc_title');
+  applyTheme();
+  applyTone();
   if (mode === 'train' && view === 'train') training.render();
   if (view === 'stats') renderStats();
   if (view === 'settings') renderSettings();
   renderSend();
   updateCaption();
+  updateTip();
 }
 $('btn-lang').addEventListener('click', () => {
   S.lang = getLang() === 'pl' ? 'en' : 'pl';
@@ -530,20 +612,19 @@ $('notice-ok').addEventListener('click', () => { $('notice').hidden = true; stor
 $('btn-privacy').addEventListener('click', () => showNotice(true));
 
 // ------------------------------------------------------------------ android app dialog
-function showAndroid(on) { $('android').hidden = !on; if (on) $('android-close').focus(); }
+function showAndroid(on) { const d = $('android'); if (on && !d.open) d.showModal(); else if (!on && d.open) d.close(); }
 $('btn-android').addEventListener('click', () => showAndroid(true));
 $('android-close').addEventListener('click', () => showAndroid(false));
 $('android').addEventListener('click', (e) => { if (e.target.id === 'android') showAndroid(false); });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('android').hidden) showAndroid(false); });
 if (location.hash === '#android') { showAndroid(true); history.replaceState(null, '', location.pathname); }
 
 // ------------------------------------------------------------------ start
-applyTheme();
-applyTone();
-applyLang();
+applyLang();                               // also the theme and the sound
 tree.setEntries(alphabet.treeEntries());
 document.fonts?.ready.then(() => tree.draw());
 setView(location.hash === '#android' ? 'send' : location.hash.slice(1) || 'send', false);
-new MutationObserver(updateKeyHint).observe($('train-hub'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { updateKeyHint(); updateTip(); }).observe($('train-task'), { attributes: true, attributeFilter: ['hidden'] });
+let chartTimer = 0;
+window.addEventListener('resize', () => { clearTimeout(chartTimer); chartTimer = setTimeout(() => { if (view === 'stats') renderChart(); }, 120); });
 updateKeyHint();
 showNotice(false);

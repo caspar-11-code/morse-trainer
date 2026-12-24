@@ -1,6 +1,6 @@
 // Training mode (port of the Android TrainingController): hub → lesson of 10 varied tasks → summary, plus a 60 s sprint.
-import { MorseAlphabet, Timing, Trainer, Kind, sends, listens } from './core.js';
-import { t, plural } from './i18n.js';
+import { MorseAlphabet, Timing, Trainer, Kind, sends, listens } from './core.js?v=5';
+import { t, plural } from './i18n.js?v=5';
 
 const SPRINT_MS = 60000;
 export const HINTS_ALWAYS = 0, HINTS_AFTER_ERROR = 1, HINTS_NEVER = 2;
@@ -69,10 +69,18 @@ export class TrainingController {
     $('hub-sub').textContent = pending.length >= 2 ? t('train_new_two', pending[0], pending[1])
       : pending.length === 1 ? t('train_new_one', pending[0])
         : tr.unlocked >= tr.total() ? t('train_speed_phase') : t('train_review');
-    let st = tr.timedLessons() ? t('train_hub_stats', tr.unlocked, tr.total(), Math.round(tr.wpm)) : t('train_hub_stats_untimed', tr.unlocked, tr.total());
+    let st = tr.timedLessons() ? t('train_hub_stats', Math.round(tr.wpm)) : t('train_hub_stats_untimed');
     const streak = tr.currentDayStreak(today());
     if (streak > 0) st += ' · ' + plural('streak', streak);
     $('hub-stats').textContent = st;
+    // the path: every character in learning order (known, new in this lesson, still locked)
+    const known = tr.unlocked - pending.length;
+    $('hub-count').textContent = t('path_count', known, tr.total());
+    $('hub-bar').style.width = `${(known / tr.total()) * 100}%`;
+    $('hub-chars').innerHTML = tr.charInfo().map((c) => {
+      const cls = pending.includes(c.symbol) ? 'new' : !c.unlocked ? 'off' : c.recent >= 0 && c.recent < 0.7 ? 'weak' : 'ok';
+      return `<button class="pc ${cls}" type="button" tabindex="-1" data-sym="${escapeHtml(c.symbol)}">${escapeHtml(c.symbol)}</button>`;
+    }).join('');
     this.showProgressTree(null);
   }
 
@@ -381,14 +389,14 @@ export class TrainingController {
     $('sum-title').textContent = t('summary_title', res.number);
     const stars = $('sum-stars');
     stars.hidden = false;
-    stars.innerHTML = [1, 2, 3].map((i) => `<span class="${i <= res.stars ? 'on' : 'off'}">★</span>`).join('');
+    stars.innerHTML = [1, 2, 3].map((i) => `<svg class="ic ${i <= res.stars ? 'on' : 'off'}"><use href="#i-star"/></svg>`).join('');
     const sec = Math.round(res.ms / 1000);
     const dur = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     $('sum-line').textContent = t('summary_line', res.accuracy, Math.round(this.host.decoder.effectiveWpm()), dur);
     const note = res.unlocked ? t('summary_unlocked', res.unlocked) : res.allUnlocked ? t('summary_all') : res.needAccuracy ? t('summary_need_accuracy') : t('summary_need_practice');
     const n = $('sum-note');
     n.textContent = note;
-    n.style.color = res.unlocked ? 'var(--good)' : '';
+    n.style.color = res.unlocked ? 'var(--good-ink)' : '';
     $('btn-next').textContent = t('btn_next');
     this.host.feedback(true);
     this.host.saveTrainer();
@@ -419,7 +427,7 @@ export class TrainingController {
     $('sum-line').textContent = plural('chars', this.sprintScore);
     const n = $('sum-note');
     n.textContent = record ? t('sprint_new_best') : t('sprint_best', this.tr.bestSprint);
-    n.style.color = record ? 'var(--good)' : '';
+    n.style.color = record ? 'var(--good-ink)' : '';
     $('btn-next').textContent = t('btn_again');
     this.host.feedback(true);
     this.host.saveTrainer();

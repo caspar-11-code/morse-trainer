@@ -1,6 +1,6 @@
 // Canvas rendering of the Morse tree (port of MorseTreeView): edges coloured by element (ink = dot, red = dash),
 // highlighter band on the current path (yellow) and the hint (green), dimmed nodes in progress mode, flash on commit.
-import { MorseTree, Category } from './core.js';
+import { MorseTree, Category } from './core.js?v=5';
 
 const FLASH_MS = 520;
 
