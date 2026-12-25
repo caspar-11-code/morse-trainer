@@ -1,3 +1,7 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://morse.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-trainer/blob/main/LICENSE
+*/
 /* The page for addresses that do not exist: only what styles.css does not have. */
 .brand { text-decoration: none; color: inherit; }
 .lost { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; max-width: 640px; margin: 0 auto; padding: 40px 20px 72px; text-align: center; }

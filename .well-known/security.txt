@@ -5,7 +5,7 @@
 # a private channel: GitHub issues are public, so no details of a weakness there.
 
 Contact: https://gamestheory.org/meczydupek/en/#contact
-Contact: https://github.com/caspar-11-code/gamestheory-hub/issues
+Contact: https://github.com/caspar-11-code/gamestheory-hub/security/advisories/new
 Expires: 2027-12-01T00:00:00Z
 Preferred-Languages: en, pl
 Canonical: https://gamestheory.org/.well-known/security.txt

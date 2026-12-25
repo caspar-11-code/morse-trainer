@@ -40,4 +40,8 @@ Fonts: Noto Serif Bold and Cutive Mono (SIL Open Font License 1.1), subset to La
 
 ## License
 
-[PolyForm Noncommercial License 1.0.0](LICENSE). Copyright Kacper (2026).
+Made by Kacper (KWH), copyright 2026. License: [PolyForm Noncommercial 1.0.0](LICENSE).
+
+You may use, change and share this project for any noncommercial purpose. Every copy you pass on has to come with the license
+and with the `Required Notice` line that says who made it. Commercial use needs a license from the author:
+[write to me](https://gamestheory.org/meczydupek/en/#contact) or open an issue here.

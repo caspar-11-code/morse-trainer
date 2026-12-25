@@ -1,6 +1,10 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://morse.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-trainer/blob/main/LICENSE
+*/
 // Canvas rendering of the Morse tree (port of MorseTreeView): edges coloured by element (ink = dot, red = dash),
 // highlighter band on the current path (yellow) and the hint (green), dimmed nodes in progress mode, flash on commit.
-import { MorseTree, Category } from './core.js?v=9';
+import { MorseTree, Category } from './core.js?v=10';
 
 const FLASH_MS = 520;
 

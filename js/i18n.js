@@ -1,3 +1,7 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://morse.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-trainer/blob/main/LICENSE
+*/
 // UI strings (EN default, PL), taken from the Android app's values/ and values-pl/ resources.
 const EN = {
   app_name: 'Morse Trainer',
