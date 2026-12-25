@@ -1,10 +1,10 @@
 // Morse Trainer, web app entry: key input (pointer / touch / Space), send mode, views, settings, stats, persistence.
 // Every import carries the same ?v= as in index.html, so a browser never mixes modules from two releases.
-import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=7';
-import { ToneEngine } from './audio.js?v=7';
-import { TreeView } from './treeview.js?v=7';
-import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=7';
-import { t, setLang, getLang, detectLang } from './i18n.js?v=7';
+import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=8';
+import { ToneEngine } from './audio.js?v=8';
+import { TreeView } from './treeview.js?v=8';
+import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=8';
+import { t, setLang, getLang, detectLang } from './i18n.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 function takeUrlLang() {
