@@ -34,6 +34,8 @@ node tools/check-versions.mjs   # checks the ?v= numbers of scripts and styles
 Scripts and styles are cached by browsers for a few hours, so every release raises the `?v=` number: in `index.html`
 and in the `import` lines of `js/*.js`, everywhere the same (otherwise a browser could mix modules of two releases).
 
+`404.html` (with `404.css` and `404.js`) is served for every address that does not exist.
+
 Fonts: Noto Serif Bold and Cutive Mono (SIL Open Font License 1.1), subset to Latin + Polish.
 
 ## License
