@@ -1,3 +1,7 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://morse.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-trainer/blob/main/LICENSE
+*/
 /* Morse Trainer. Two themes: paper and ink, and a warm dark one. Order: tokens, basics, header, work area
    (panel, tree, key), training, pages, dialogs, then the phone and sideways-phone layouts at the end. */
 @font-face { font-family: 'Noto Serif'; font-weight: 700; font-display: swap; src: url('fonts/noto-serif-bold.woff') format('woff'); }

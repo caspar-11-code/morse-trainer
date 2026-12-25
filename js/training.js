@@ -1,6 +1,10 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://morse.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-trainer/blob/main/LICENSE
+*/
 // Training mode (port of the Android TrainingController): hub → lesson of 10 varied tasks → summary, plus a 60 s sprint.
-import { MorseAlphabet, Timing, Trainer, Kind, sends, listens } from './core.js?v=9';
-import { t, plural } from './i18n.js?v=9';
+import { MorseAlphabet, Timing, Trainer, Kind, sends, listens } from './core.js?v=10';
+import { t, plural } from './i18n.js?v=10';
 
 const SPRINT_MS = 60000;
 export const HINTS_ALWAYS = 0, HINTS_AFTER_ERROR = 1, HINTS_NEVER = 2;

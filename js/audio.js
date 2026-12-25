@@ -1,3 +1,7 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://morse.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-trainer/blob/main/LICENSE
+*/
 // Sidetone and playback with WebAudio (soft 5 ms edges, no clicks). The context starts on the first user gesture.
 export class ToneEngine {
   constructor() {

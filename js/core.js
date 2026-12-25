@@ -1,3 +1,7 @@
+/*!
+Required Notice: Copyright 2026 Kacper (KWH), https://morse.gamestheory.org/
+License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-trainer/blob/main/LICENSE
+*/
 // Morse Trainer — core logic (ported 1:1 from the Android app's Java sources: MorseAlphabet, Timing,
 // MorseTree, KeyerDecoder, WordLists, Trainer). Pure JS, no DOM — tested in Node (test/core.test.mjs).
 
