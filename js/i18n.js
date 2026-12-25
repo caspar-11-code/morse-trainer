@@ -195,6 +195,11 @@ stat_all_good: 'Żadnych słabych znaków, tak trzymaj!',
   notice_ok: 'OK',
 };
 
+// Polish typography: one-letter words (a, i, o, u, w, z) never stay alone at the end of a line.
+const glue = (x) => x.replace(/(^|[\s(„])([aiouwz]) (?=\S|$)/gi, '$1$2\u00a0');
+const noBreak = (x) => (typeof x === 'string' ? x.replace(/<[^>]*>|[^<]+/g, (m) => (m[0] === '<' ? m : glue(glue(m)))) : Array.isArray(x) ? x.map(noBreak) : x);
+for (const k in PL) PL[k] = noBreak(PL[k]);
+
 const PLURALS = {
   en: { streak: ['{0} day in a row', '{0} days in a row'], chars: ['{0} character', '{0} characters'] },
   pl: { streak: ['{0} dzień z rzędu', '{0} dni z rzędu', '{0} dni z rzędu'], chars: ['{0} znak', '{0} znaki', '{0} znaków'] },
