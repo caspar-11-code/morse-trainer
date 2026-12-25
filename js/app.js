@@ -1,10 +1,10 @@
 // Morse Trainer, web app entry: key input (pointer / touch / Space), send mode, views, settings, stats, persistence.
 // Every import carries the same ?v= as in index.html, so a browser never mixes modules from two releases.
-import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=8';
-import { ToneEngine } from './audio.js?v=8';
-import { TreeView } from './treeview.js?v=8';
-import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=8';
-import { t, setLang, getLang, detectLang } from './i18n.js?v=8';
+import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=9';
+import { ToneEngine } from './audio.js?v=9';
+import { TreeView } from './treeview.js?v=9';
+import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=9';
+import { t, setLang, getLang, detectLang } from './i18n.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 function takeUrlLang() {
@@ -27,7 +27,22 @@ const DEFAULTS = {
   lang: null, theme: 'system', sound: true, freq: 650, volume: 0.6, adaptive: true, startWpm: 12, tolerance: 1.0,
   polish: null, punct: false, source: null, hints: HINTS_AFTER_ERROR, trainTree: true, charWpm: 18, timeMode: Trainer.TIME_AUTO,
 };
-const S = Object.assign({}, DEFAULTS, store.get('settings', {}));
+// What the browser kept is only data: known names, the right kind of value, the right range. Anything else falls back.
+const RANGES = { freq: [400, 1000], volume: [0.1, 1], startWpm: [5, 40], tolerance: [0.6, 3], charWpm: [10, 35] };
+const CHOICES = {
+  lang: ['pl', 'en'], theme: ['system', 'light', 'dark'], source: ['POLISH', 'ENGLISH', 'HAM', 'MIXED'], hints: [0, 1, 2], timeMode: [0, 1, 2],
+};
+function cleanSettings(saved) {
+  const out = { ...DEFAULTS };
+  for (const k of Object.keys(DEFAULTS)) {
+    const v = saved?.[k];
+    if (RANGES[k]) { if (Number.isFinite(v)) out[k] = Math.min(RANGES[k][1], Math.max(RANGES[k][0], v)); }
+    else if (CHOICES[k]) { if (CHOICES[k].includes(v)) out[k] = v; }
+    else if (typeof v === 'boolean') out[k] = v;
+  }
+  return out;
+}
+const S = cleanSettings(store.get('settings', {}));
 // Language handed over by gamestheory.org (?lang=pl|en): use it, remember it, drop it from the address bar.
 const urlLang = takeUrlLang();
 if (urlLang) { S.lang = urlLang; store.set('settings', S); }
