@@ -1,0 +1,16 @@
+# Security contact for gamestheory.org and its games
+# https://www.rfc-editor.org/rfc/rfc9116
+#
+# The first address is a form that prepares an e-mail to us. Please use the second one only to ask for
+# a private channel: GitHub issues are public, so no details of a weakness there.
+
+Contact: https://gamestheory.org/meczydupek/en/#contact
+Contact: https://github.com/caspar-11-code/gamestheory-hub/issues
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, pl
+Canonical: https://gamestheory.org/.well-known/security.txt
+Canonical: https://www.gamestheory.org/.well-known/security.txt
+Canonical: https://twobuttons.gamestheory.org/.well-known/security.txt
+Canonical: https://candles.gamestheory.org/.well-known/security.txt
+Canonical: https://tunnel.gamestheory.org/.well-known/security.txt
+Canonical: https://morse.gamestheory.org/.well-known/security.txt

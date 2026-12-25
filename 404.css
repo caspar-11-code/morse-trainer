@@ -1,0 +1,16 @@
+/* The page for addresses that do not exist: only what styles.css does not have. */
+.brand { text-decoration: none; color: inherit; }
+.lost { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 100%; max-width: 640px; margin: 0 auto; padding: 40px 20px 72px; text-align: center; }
+.lost svg { width: min(300px, 82vw); height: auto; margin-bottom: 12px; }
+.lost h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.2; text-wrap: balance; }
+.lost p { margin: 0; max-width: 46ch; color: var(--text2); text-wrap: pretty; }
+.lost__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+.lost__btns .btn { text-decoration: none; }
+.lost .lost__code { width: min(430px, 100%); margin-bottom: 22px; }
+.lost h1 { font-family: 'Noto Serif', Georgia, serif; }
+@media (max-height: 480px) {
+  .lost { gap: 8px; padding-block: 14px 24px; }
+  .lost svg { width: 180px; margin-bottom: 4px; }
+}
+/* both languages are in the page, 404.js picks one */
+html[lang="en"] span[lang="pl"], html[lang="pl"] span[lang="en"] { display: none; }
