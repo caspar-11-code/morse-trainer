@@ -6,7 +6,7 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
 const EN = {
   app_name: 'Morse Trainer',
   tab_send: 'Send', tab_train: 'Training', tab_stats: 'Statistics', tab_ref: 'Alphabet', tab_settings: 'Settings',
-  all_games: 'All games',
+  all_games: 'All games on gamestheory.org',
   lang_switch: 'Polski',
   backspace: 'Delete character (hold: whole word)', clear: 'Clear message', undo: 'Undo clearing', copy: 'Copy message',
   replay: 'Play again', skip: 'Skip',
@@ -104,7 +104,7 @@ stat_all_good: 'No weak characters. Great work!',
 const PL = {
   app_name: 'Morse Trener',
   tab_send: 'Nadawanie', tab_train: 'Trening', tab_stats: 'Statystyki', tab_ref: 'Alfabet', tab_settings: 'Ustawienia',
-  all_games: 'Wszystkie gry',
+  all_games: 'Wszystkie gry na gamestheory.org',
   lang_switch: 'English',
   backspace: 'Usuń znak (przytrzymaj: całe słowo)', clear: 'Wyczyść wiadomość', undo: 'Cofnij czyszczenie', copy: 'Kopiuj wiadomość',
   replay: 'Odtwórz jeszcze raz', skip: 'Pomiń',

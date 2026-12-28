@@ -64,12 +64,12 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
   }
   </script>
 
-  <script src="js/theme.js?v=10"></script>
+  <script src="js/theme.js?v=11"></script>
   <link rel="preload" href="fonts/noto-serif-bold.woff" as="font" type="font/woff" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=10" />
-  <link rel="modulepreload" href="js/core.js?v=10" />
-  <link rel="modulepreload" href="js/i18n.js?v=10" />
-  <script type="module" src="js/app.js?v=10"></script>
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="modulepreload" href="js/core.js?v=11" />
+  <link rel="modulepreload" href="js/i18n.js?v=11" />
+  <script type="module" src="js/app.js?v=11"></script>
 </head>
 <body>
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -80,7 +80,7 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7.5h8.5M17.5 7.5H20M4 16.5h2.5M11.5 16.5H20"/><circle cx="15" cy="7.5" r="2.4"/><circle cx="9" cy="16.5" r="2.4"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.3A8.2 8.2 0 0 1 9.7 4a8.2 8.2 0 1 0 10.3 10.3Z"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.8 11.4 12 4.5l8.2 6.9"/><path d="M6.2 9.6V19h11.6V9.6"/><path d="M10 19v-5.2h4V19"/></symbol>
     <symbol id="i-android" viewBox="0 0 24 24"><path d="M3.5 17.5a8.5 8.5 0 0 1 17 0h-17ZM7.7 10.2 6 7.2M16.3 10.2l1.7-3"/><path d="M8.5 14.3h.01M15.5 14.3h.01" stroke-width="2.4"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5.5h11.5v13H9L3.5 12 9 5.5Z"/><path d="m12.5 9.7 4.6 4.6M17.1 9.7l-4.6 4.6"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/></symbol>
@@ -119,9 +119,9 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
     </nav>
     <div class="tiles">
       <button id="btn-android" class="tile tile--app" type="button" data-i18n-title="android_title" title="Android app (APK)" aria-label="Android app (APK)"><svg class="ic" aria-hidden="true"><use href="#i-android"/></svg><span data-i18n="android_btn">Android app</span></button>
+      <a class="tile" href="https://gamestheory.org/" data-i18n-title="all_games" title="All games on gamestheory.org" aria-label="All games on gamestheory.org"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg></a>
       <button id="btn-theme" class="tile" type="button" title="Switch to the light theme" aria-label="Switch to the light theme"><svg class="ic" aria-hidden="true"><use id="theme-use" href="#i-sun"/></svg></button>
       <button id="btn-lang" class="tile tile--txt" type="button">PL</button>
-      <a class="tile" href="https://gamestheory.org/" data-i18n-title="all_games" title="All games" aria-label="All games"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></a>
     </div>
   </header>
 
