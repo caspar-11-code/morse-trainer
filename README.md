@@ -27,7 +27,8 @@ Part of [gamestheory.org](https://gamestheory.org). Also available as an
 
 There is no App Store version. The page itself works like an app once it is on the Home Screen: open it in Safari,
 **Share** → **Add to Home Screen** → leave **Open as Web App** on → **Add**. The same steps are in the page
-([morse.gamestheory.org/#iphone](https://morse.gamestheory.org/#iphone)).
+([morse.gamestheory.org/#iphone](https://morse.gamestheory.org/#iphone)); on an iPhone or iPad a small note tells about it once,
+later it is in Settings. Chrome on the iPhone can add the page as well.
 
 - The icon keeps its own progress, separate from Safari, so add it before the first lesson.
 - The tone also plays with the ring switch on silent; the sound switch is in Settings. After a phone call it comes back by itself

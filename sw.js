@@ -5,19 +5,19 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
 // Keeps a copy of the page on the device, so the trainer also opens without the internet (an icon on the iPhone Home Screen,
 // a plane, a cellar). Online the page itself always comes from the network, so a new release shows up at once.
 // VERSION is the ?v= number of the release. After a change run: node tools/check-versions.mjs --write (it fills in CODE).
-const VERSION = '13';
+const VERSION = '14';
 const CACHE = 'morse-' + VERSION;
 // Checksums of the scripts and styles. For a minute or two after a release some servers still hand out the previous files,
 // and a copy mixed from two releases would stay on the device until the next one.
 const CODE = {
-  'styles.css': 'ccbe9d2ee9e79f46',
-  'js/app.js': '6551712b86061511',
+  'styles.css': '464a8b005b70171b',
+  'js/app.js': 'b7c81d066c954f60',
   'js/audio.js': 'ffc1afcff8544e99',
   'js/core.js': '2ce4867d27a4ebe7',
-  'js/i18n.js': 'acab5c739ae319a8',
+  'js/i18n.js': '533cfb470343caa7',
   'js/theme.js': 'ea6aeb216c36503f',
-  'js/training.js': 'c038cf23ff0507b7',
-  'js/treeview.js': 'aedfb79711d3a07b',
+  'js/training.js': '7e6fea26d5b30665',
+  'js/treeview.js': '4d19589dc51874bf',
 };
 const FILES = ['/', ...Object.keys(CODE).map((f) => `/${f}?v=${VERSION}`),
   '/fonts/noto-serif-bold.woff', '/fonts/cutive-mono.woff', '/icon.svg', '/icon-180.png', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest'];

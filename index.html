@@ -65,12 +65,12 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
   }
   </script>
 
-  <script src="js/theme.js?v=13"></script>
+  <script src="js/theme.js?v=14"></script>
   <link rel="preload" href="fonts/noto-serif-bold.woff" as="font" type="font/woff" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=13" />
-  <link rel="modulepreload" href="js/core.js?v=13" />
-  <link rel="modulepreload" href="js/i18n.js?v=13" />
-  <script type="module" src="js/app.js?v=13"></script>
+  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="modulepreload" href="js/core.js?v=14" />
+  <link rel="modulepreload" href="js/i18n.js?v=14" />
+  <script type="module" src="js/app.js?v=14"></script>
 </head>
 <body>
   <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -342,14 +342,14 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
       <p class="muted" data-i18n="iphone_intro">Add this page to the Home Screen and it works like an app: its own icon, the whole screen, also without the internet. Nothing to download.</p>
       <h3 data-i18n="iphone_how">How to add it</h3>
       <ol class="howto">
-        <li data-i18n-html="iphone_s1">Open {b}morse.gamestheory.org{/b} in Safari.</li>
+        <li data-i18n-html="iphone_s1">Open {b}morse.gamestheory.org{/b} in Safari. In Chrome the steps are much the same.</li>
         <li data-i18n-html="iphone_s2">Tap {share} {b}Share{/b}. If you cannot see it, tap {more} first.</li>
         <li data-i18n-html="iphone_s3">Scroll down and tap {b}Add to Home Screen{/b}.</li>
         <li data-i18n-html="iphone_s4">Leave {b}Open as Web App{/b} on, if you see it, and tap {b}Add{/b}.</li>
       </ol>
       <h3 data-i18n="iphone_know">Good to know</h3>
       <ul class="howto">
-        <li data-i18n="iphone_n1">The icon keeps its own progress. Lessons done in Safari stay in Safari, so add it before you start.</li>
+        <li data-i18n="iphone_n1">The icon keeps its own progress. Lessons done in the browser stay in the browser, so add it before you start.</li>
         <li data-i18n="iphone_n2">The tone also plays when the iPhone is on silent. You can turn it off in the Settings tab.</li>
         <li data-i18n="iphone_n3">For use without the internet, open it once from the icon while online.</li>
       </ul>
@@ -361,6 +361,10 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
   <div id="notice" class="notice" hidden>
     <p data-i18n="notice_text">This site stores your settings and training progress only in your browser.</p>
     <button id="notice-ok" class="btn btn--primary" type="button" data-i18n="notice_ok">OK</button>
+  </div>
+  <div id="phonetip" class="notice notice--tip" hidden>
+    <p data-i18n="phonetip_text">This page can work like an app. Save it to your Home Screen and everything, lessons included, also works without the internet.</p>
+    <div class="row"><button id="phonetip-how" class="btn" type="button" data-i18n="phonetip_how">Show me how</button><button id="phonetip-ok" class="btn btn--primary" type="button" data-i18n="phonetip_ok">Got it</button></div>
   </div>
 </body>
 </html>

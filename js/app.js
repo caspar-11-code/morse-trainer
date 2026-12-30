@@ -4,11 +4,11 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
 */
 // Morse Trainer, web app entry: key input (pointer / touch / Space), send mode, views, settings, stats, persistence.
 // Every import carries the same ?v= as in index.html, so a browser never mixes modules from two releases.
-import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=13';
-import { ToneEngine } from './audio.js?v=13';
-import { TreeView } from './treeview.js?v=13';
-import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=13';
-import { t, setLang, getLang, detectLang } from './i18n.js?v=13';
+import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=14';
+import { ToneEngine } from './audio.js?v=14';
+import { TreeView } from './treeview.js?v=14';
+import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=14';
+import { t, setLang, getLang, detectLang } from './i18n.js?v=14';
 
 const $ = (id) => document.getElementById(id);
 function takeUrlLang() {
@@ -381,6 +381,7 @@ function setView(v, push = true) {
   else if (v === 'ref') renderRef();
   else if (v === 'settings') renderSettings();
   if (push) { history.replaceState(null, '', v === 'send' ? location.pathname : '#' + v); window.scrollTo(0, 0); }
+  updatePhoneTip();
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === 'android' || h === 'iphone') { showApp(h); return; } setView(h || 'send', false); });
@@ -474,6 +475,7 @@ function renderSettings() {
   const wpm = (v) => v + ' WPM';
   const hz = (v) => v + ' Hz';
   f.innerHTML = '<div class="setcol">'
+    + (canSave ? card(t('sec_iphone'), `<p class="muted">${escapeHtml(t('sec_iphone_text'))}</p>`, `<button class="btn" type="button" id="btn-save">${t('phonetip_how')}</button>`) : '')
     + card(t('sec_look'),
       set(t('theme'), '', chips('theme', [['system', t('theme_system')], ['light', t('theme_light')], ['dark', t('theme_dark')]])),
       set(t('language'), '', chips('lang', [['en', 'English'], ['pl', 'Polski']])))
@@ -503,6 +505,7 @@ function renderSettings() {
       `<button class="btn" type="button" id="btn-clear-data">${t('clear_data')}</button>`)
     + '</div>';
 
+  $('btn-save')?.addEventListener('click', () => showApp('iphone'));
   f.querySelectorAll('.chips').forEach((box) => box.addEventListener('click', (e) => {
     const b = e.target.closest('.chip');
     if (!b) return;
@@ -629,14 +632,15 @@ $('btn-lang').addEventListener('click', () => {
 function showNotice(force) {
   if (!force && store.get('notice', false)) return;
   $('notice').hidden = false;
+  updatePhoneTip();
 }
-$('notice-ok').addEventListener('click', () => { $('notice').hidden = true; store.set('notice', true); });
+$('notice-ok').addEventListener('click', () => { $('notice').hidden = true; store.set('notice', true); setTimeout(updatePhoneTip, 500); });   // a double tap must not close the next one too
 $('btn-privacy').addEventListener('click', () => showNotice(true));
 
 // ------------------------------------------------------------------ on a phone: the Android app, or an icon on the iPhone Home Screen
 const APPS = ['android', 'iphone'];
 /** Opens one of the two dialogs and closes the other one; null closes both. */
-function showApp(which) { for (const id of APPS) { const d = $(id); if (id === which) { if (!d.open) d.showModal(); d.scrollTop = 0; } else if (d.open) d.close(); } }
+function showApp(which) { if (which === 'iphone') closePhoneTip(); for (const id of APPS) { const d = $(id); if (id === which) { if (!d.open) d.showModal(); d.scrollTop = 0; } else if (d.open) d.close(); } }
 for (const id of APPS) {
   $('btn-' + id).addEventListener('click', () => showApp(id));
   $('to-' + id).addEventListener('click', () => showApp(id));
@@ -647,7 +651,14 @@ for (const id of APPS) {
 const onApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const fromIcon = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 $('btn-android').hidden = onApple;
-$('btn-iphone').hidden = !onApple || fromIcon;
+const canSave = onApple && !fromIcon;
+$('btn-iphone').hidden = !canSave;
+// Told once on an iPhone or iPad that the page can be saved like an app; later it is in Settings. Never together with the privacy notice or over a task.
+let tipSeen = store.get('phonetip', false);
+function updatePhoneTip() { $('phonetip').hidden = !canSave || tipSeen || !$('notice').hidden || (view === 'train' && !$('train-task').hidden); }
+function closePhoneTip() { if (!canSave || tipSeen) return; tipSeen = true; store.set('phonetip', true); updatePhoneTip(); }
+$('phonetip-ok').addEventListener('click', closePhoneTip);
+$('phonetip-how').addEventListener('click', () => showApp('iphone'));
 const startHash = location.hash.slice(1);
 if (APPS.includes(startHash)) { showApp(startHash); history.replaceState(null, '', location.pathname); }
 
@@ -656,11 +667,12 @@ applyLang();                               // also the theme and the sound
 tree.setEntries(alphabet.treeEntries());
 document.fonts?.ready.then(() => tree.draw());
 setView(location.hash.slice(1) || 'send', false);
-new MutationObserver(() => { updateKeyHint(); updateTip(); }).observe($('train-task'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { updateKeyHint(); updateTip(); updatePhoneTip(); }).observe($('train-task'), { attributes: true, attributeFilter: ['hidden'] });
 let chartTimer = 0;
 window.addEventListener('resize', () => { clearTimeout(chartTimer); chartTimer = setTimeout(() => { if (view === 'stats') renderChart(); }, 120); });
 updateKeyHint();
 showNotice(false);
+updatePhoneTip();
 // A copy of the page for opening without the internet. Not on "localhost": while working on the code every reload has to show the edited file.
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* private mode: works online only */ }));
