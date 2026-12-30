@@ -23,17 +23,37 @@ accounts, no tracking, strict Content-Security-Policy. Settings and progress liv
 Part of [gamestheory.org](https://gamestheory.org). Also available as an
 [Android app](https://github.com/caspar-11-code/morse-trainer/releases/latest) (APK, Android 8.0 or newer).
 
+## On an iPhone or iPad
+
+There is no App Store version. The page itself works like an app once it is on the Home Screen: open it in Safari,
+**Share** → **Add to Home Screen** → leave **Open as Web App** on → **Add**. The same steps are in the page
+([morse.gamestheory.org/#iphone](https://morse.gamestheory.org/#iphone)).
+
+- The icon keeps its own progress, separate from Safari, so add it before the first lesson.
+- The tone also plays with the ring switch on silent; the sound switch is in Settings. After a phone call it comes back by itself
+  or with the next press, and a code cut off in a lesson plays again.
+- Works without the internet after it has been opened once online. This goes for every browser, not only on the iPhone.
+- Safari gives web pages no access to vibration, so the haptic feedback works on Android only.
+
 ## Development
 
 ```
 python -m http.server 8000      # then open http://localhost:8000
 node test/core.test.mjs         # core logic tests (decoder, tree, trainer)
+node test/audio.test.mjs        # sound: ring switch, phone call, background
 node tools/check-ref.mjs        # checks the static alphabet table in index.html
-node tools/check-versions.mjs   # checks the ?v= numbers of scripts and styles
+node tools/check-versions.mjs   # checks the ?v= numbers and the list of files saved for offline use
 ```
 
 Scripts and styles are cached by browsers for a few hours, so every release raises the `?v=` number: in `index.html`
-and in the `import` lines of `js/*.js`, everywhere the same (otherwise a browser could mix modules of two releases).
+in `404.html`, in the `import` lines of `js/*.js` and in `VERSION` in `sw.js`, everywhere the same (otherwise a browser could
+mix modules of two releases). `node tools/check-versions.mjs --write` fills in `sw.js`: the number and the checksums of the code.
+
+`sw.js` keeps a copy of the page on the device for use without the internet. Online the page always comes from the network first,
+so a new release shows up at once; the copy opens only when there is no connection, the server fails or the answer takes longer
+than 3 seconds. The copy is made only when every file matches its checksum, so it is never mixed from two releases. A new picture or font has
+to be added to `FILES` in `sw.js`; `check-versions.mjs` fails if one is missing.
+The copy is not made on `localhost`, so while working on the code every reload shows the edited file.
 
 `404.html` (with `404.css` and `404.js`) is served for every address that does not exist.
 

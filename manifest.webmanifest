@@ -2,6 +2,7 @@
   "name": "Morse Trainer",
   "short_name": "Morse Trainer",
   "description": "Learn Morse code with one button: a visual code tree, short lessons, ear training and stats.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

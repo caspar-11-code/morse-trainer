@@ -14,6 +14,10 @@
 /*.png
   Cache-Control: public, max-age=604800
 
+# the worker decides when a new release arrives, so nobody keeps an old copy of it
+/sw.js
+  Cache-Control: no-cache
+
 # the copy on the pages.dev address stays out of search results
 https://:project.pages.dev/*
   X-Robots-Tag: noindex

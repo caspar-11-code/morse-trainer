@@ -17,20 +17,47 @@ export class ToneEngine {
   }
 
   ensure() {
-    if (!this.ctx) {
+    if (!this.ctx || this.ctx.state === 'closed') {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
+      this.applySession();
       this.ctx = new AC({ latencyHint: 'interactive' });
       this.master = this.ctx.createGain();
       this.master.gain.value = this.enabled ? 1 : 0;
       this.master.connect(this.ctx.destination);
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    // an iPhone also has the state "interrupted" (a call, another app), so everything but "running" is woken up
+    if (this.ctx.state !== 'running') this.ctx.resume()?.catch?.(() => { /* still on the phone: the next tap tries again */ });
     return this.ctx;
   }
 
+  /** iPhone and iPad: a page is silent when the ring switch is on silent, unless it says that it plays sound on purpose.
+      With the sound turned off here the page must not stop music from other apps, hence "ambient". */
+  applySession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = this.enabled ? 'playback' : 'ambient'; } catch (e) { /* older system */ }
+  }
+
+  /** The page goes to the background: let go of the sound, so an iPhone does not leave it stuck, and other apps can play. */
+  sleep() {
+    this.keyOff(true);
+    this.stopPlayback();
+    if (this.ctx?.state === 'running') this.ctx.suspend()?.catch?.(() => { /* already interrupted */ });
+  }
+
+  /** Back in front. Resolves when the sound runs again; a browser that wants a tap first gets it with the next key press, so no longer than 0.6 s. */
+  wake() {
+    if (!this.ctx || this.ctx.state === 'closed') return Promise.resolve();
+    // asked even when the state still says "running": the pause from sleep() may be on its way
+    const ready = Promise.resolve(this.ctx.resume()).catch(() => { /* the next tap tries again */ });
+    return Promise.race([ready, new Promise((r) => { setTimeout(r, 600); })]);
+  }
+
   /** Muting works at once, also in the middle of a played code (its timing goes on, so a lesson never stalls). */
-  setEnabled(on) { this.enabled = on; if (this.master) this.master.gain.value = on ? 1 : 0; }
+  setEnabled(on) {
+    this.enabled = on;
+    if (this.master) this.master.gain.value = on ? 1 : 0;
+    if (this.ctx) this.applySession();
+  }
 
   latencyMs() { return this.ctx ? Math.round(((this.ctx.baseLatency || 0) + (this.ctx.outputLatency || 0)) * 1000) : 0; }
   level() { return this.enabled ? 0.28 * this.volume * this.volume : 0; }

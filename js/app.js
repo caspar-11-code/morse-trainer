@@ -4,11 +4,11 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
 */
 // Morse Trainer, web app entry: key input (pointer / touch / Space), send mode, views, settings, stats, persistence.
 // Every import carries the same ?v= as in index.html, so a browser never mixes modules from two releases.
-import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=12';
-import { ToneEngine } from './audio.js?v=12';
-import { TreeView } from './treeview.js?v=12';
-import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=12';
-import { t, setLang, getLang, detectLang } from './i18n.js?v=12';
+import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=13';
+import { ToneEngine } from './audio.js?v=13';
+import { TreeView } from './treeview.js?v=13';
+import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=13';
+import { t, setLang, getLang, detectLang } from './i18n.js?v=13';
 
 const $ = (id) => document.getElementById(id);
 function takeUrlLang() {
@@ -136,9 +136,10 @@ function renderCode(el, code, symbol, cls) {
   if (symbol) html += `<span class="arrow">→</span><span class="sym ${cls || ''}">${escapeHtml(symbol)}</span>`;
   el.innerHTML = html;
 }
-/** Texts may carry a few marks: {dot} {dash} = drawn elements, {b} = bold, {k} = a keyboard key. */
+/** Texts may carry a few marks: {dot} {dash} = drawn elements, {share} {more} = iPhone buttons, {b} = bold, {k} = a keyboard key. */
 function withGlyphs(s) {
   return escapeHtml(s).replace(/\{dot\}/g, '<i class="i-dot"></i>').replace(/\{dash\}/g, '<i class="i-dash"></i>')
+    .replace(/\{(share|more)\}/g, '<svg class="ic" aria-hidden="true"><use href="#i-$1"/></svg>')
     .replace(/\{(\/?)b\}/g, '<$1b>').replace(/\{(\/?)k\}/g, '<$1kbd>');
 }
 const setIcon = (useId, name) => $(useId).setAttribute('href', '#i-' + name);
@@ -262,7 +263,9 @@ window.addEventListener('keyup', (e) => {
   keyUp();
 });
 window.addEventListener('blur', keyUp);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { keyUp(); tone.stopPlayback(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { keyUp(); tone.sleep(); } else tone.wake().then(() => { if (!document.hidden && view === 'train') training.resume(); });
+});
 
 // back button: click = character, long press = word
 let backTimer = 0, backLong = false;
@@ -380,7 +383,7 @@ function setView(v, push = true) {
   if (push) { history.replaceState(null, '', v === 'send' ? location.pathname : '#' + v); window.scrollTo(0, 0); }
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
-window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === 'android') { showAndroid(true); return; } setView(h || 'send', false); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h === 'android' || h === 'iphone') { showApp(h); return; } setView(h || 'send', false); });
 
 // ------------------------------------------------------------------ statistics
 function renderStats() {
@@ -630,20 +633,35 @@ function showNotice(force) {
 $('notice-ok').addEventListener('click', () => { $('notice').hidden = true; store.set('notice', true); });
 $('btn-privacy').addEventListener('click', () => showNotice(true));
 
-// ------------------------------------------------------------------ android app dialog
-function showAndroid(on) { const d = $('android'); if (on && !d.open) d.showModal(); else if (!on && d.open) d.close(); }
-$('btn-android').addEventListener('click', () => showAndroid(true));
-$('android-close').addEventListener('click', () => showAndroid(false));
-$('android').addEventListener('click', (e) => { if (e.target.id === 'android') showAndroid(false); });
-if (location.hash === '#android') { showAndroid(true); history.replaceState(null, '', location.pathname); }
+// ------------------------------------------------------------------ on a phone: the Android app, or an icon on the iPhone Home Screen
+const APPS = ['android', 'iphone'];
+/** Opens one of the two dialogs and closes the other one; null closes both. */
+function showApp(which) { for (const id of APPS) { const d = $(id); if (id === which) { if (!d.open) d.showModal(); d.scrollTop = 0; } else if (d.open) d.close(); } }
+for (const id of APPS) {
+  $('btn-' + id).addEventListener('click', () => showApp(id));
+  $('to-' + id).addEventListener('click', () => showApp(id));
+  $(id + '-close').addEventListener('click', () => showApp(null));
+  $(id).addEventListener('click', (e) => { if (e.target.id === id) showApp(null); });
+}
+// An iPad introduces itself as a Mac, only with a touch screen. Opened from its own icon, the page needs no such button.
+const onApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const fromIcon = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+$('btn-android').hidden = onApple;
+$('btn-iphone').hidden = !onApple || fromIcon;
+const startHash = location.hash.slice(1);
+if (APPS.includes(startHash)) { showApp(startHash); history.replaceState(null, '', location.pathname); }
 
 // ------------------------------------------------------------------ start
 applyLang();                               // also the theme and the sound
 tree.setEntries(alphabet.treeEntries());
 document.fonts?.ready.then(() => tree.draw());
-setView(location.hash === '#android' ? 'send' : location.hash.slice(1) || 'send', false);
+setView(location.hash.slice(1) || 'send', false);
 new MutationObserver(() => { updateKeyHint(); updateTip(); }).observe($('train-task'), { attributes: true, attributeFilter: ['hidden'] });
 let chartTimer = 0;
 window.addEventListener('resize', () => { clearTimeout(chartTimer); chartTimer = setTimeout(() => { if (view === 'stats') renderChart(); }, 120); });
 updateKeyHint();
 showNotice(false);
+// A copy of the page for opening without the internet. Not on "localhost": while working on the code every reload has to show the edited file.
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { /* private mode: works online only */ }));
+}
