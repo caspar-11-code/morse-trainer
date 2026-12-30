@@ -4,11 +4,11 @@ License: PolyForm Noncommercial 1.0.0, https://github.com/caspar-11-code/morse-t
 */
 // Morse Trainer, web app entry: key input (pointer / touch / Space), send mode, views, settings, stats, persistence.
 // Every import carries the same ?v= as in index.html, so a browser never mixes modules from two releases.
-import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=11';
-import { ToneEngine } from './audio.js?v=11';
-import { TreeView } from './treeview.js?v=11';
-import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=11';
-import { t, setLang, getLang, detectLang } from './i18n.js?v=11';
+import { MorseAlphabet, KeyerDecoder, Trainer, Timing } from './core.js?v=12';
+import { ToneEngine } from './audio.js?v=12';
+import { TreeView } from './treeview.js?v=12';
+import { TrainingController, escapeHtml, HINTS_AFTER_ERROR } from './training.js?v=12';
+import { t, setLang, getLang, detectLang } from './i18n.js?v=12';
 
 const $ = (id) => document.getElementById(id);
 function takeUrlLang() {

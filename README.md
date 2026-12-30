@@ -20,7 +20,8 @@ Layouts for a computer, a tablet and a phone held upright or sideways.
 
 Pure static HTML/CSS/JS, no dependencies, no build step, no
 accounts, no tracking, strict Content-Security-Policy. Settings and progress live only in `localStorage`.
-Part of [gamestheory.org](https://gamestheory.org). Also available as an Android app.
+Part of [gamestheory.org](https://gamestheory.org). Also available as an
+[Android app](https://github.com/caspar-11-code/morse-trainer/releases/latest) (APK, Android 8.0 or newer).
 
 ## Development
 
